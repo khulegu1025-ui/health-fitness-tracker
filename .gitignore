@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Your personal data and generated files (created when the app runs)
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+exports/
+logs/
+*.log
+
+# Visual Studio / VS Code / JetBrains
+.vs/
+*.suo
+*.user
+bin/
+obj/
+.vscode/
+.idea/
+
+# Operating systems
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Report and presentation: kept locally, not published in the repository
+*.docx
+*.pptx
+*.pdf
+~$*
+docs/REPORT.md
+docs/PRESENTATION.md
+docs/UI_UX_UPDATE.md
+UpgradeLog.htm

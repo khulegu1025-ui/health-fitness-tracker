@@ -1,0 +1,17 @@
+# Normalise line endings in the repository; check out text with the platform's default.
+* text=auto
+
+# Visual Studio and Windows scripts need CRLF; shell scripts need LF.
+*.sln     text eol=crlf
+*.pyproj  text eol=crlf
+*.bat     text eol=crlf
+*.sh      text eol=lf
+
+# Never touch binary files.
+*.png     binary
+*.jpg     binary
+*.ico     binary
+*.db      binary
+*.docx    binary
+*.pptx    binary
+*.pdf     binary
