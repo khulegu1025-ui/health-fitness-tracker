@@ -10,10 +10,10 @@ if [ ! -x ".venv/bin/python" ]; then
     }
 fi
 
-if [ ! -f ".venv/requirements-installed.txt" ]; then
+if ! cmp -s requirements.txt .venv/requirements-installed.txt; then
     echo "Installing the requirements ..."
     .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
-    echo installed > .venv/requirements-installed.txt
+    cp requirements.txt .venv/requirements-installed.txt
 fi
 
 exec .venv/bin/python main.py "$@"

@@ -1,2 +1,2 @@
-# Runtime dependency (Tkinter and sqlite3 ship with Python itself).
 matplotlib>=3.7
+pyodbc>=5.0

@@ -8,7 +8,6 @@ import sys
 import tkinter as tk
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
 from tkinter import filedialog, ttk
 from types import TracebackType
 
@@ -196,7 +195,7 @@ class App(tk.Tk):
         self.container.columnconfigure(0, weight=1)
         self.status_bar = StatusBar(self)
         self.status_bar.grid(row=1, column=0, columnspan=2, sticky="ew")
-        self.status_bar.set_right(f"Database: {Path(self.service.db_path).name}")
+        self.status_bar.set_right(f"Database: {self.service.db_label}")
         self.toast = Toast(self)
         self._build_menu()
         self._apply_compact(self.compact_sidebar)
