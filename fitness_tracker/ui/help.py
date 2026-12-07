@@ -158,9 +158,9 @@ class HelpWindow(tk.Toplevel):
         body.pack(fill="both", expand=True)
         ttk.Label(body, text=f"{APP_NAME} {__version__}", style="CardTitle.TLabel").pack(anchor="w")
         ttk.Label(body, text="A desktop diary for workouts, meals, body weight and goals, built with Python, "
-                             "Tkinter, SQLite and matplotlib for the Windows Programming course.",
+                             "Tkinter, Microsoft SQL Server (or SQLite) and matplotlib for the Windows Programming course.",
                   style="Card.TLabel", wraplength=px(560), justify="left").pack(anchor="w", pady=(space("xs"), 0))
-        ttk.Label(body, text="Database file", style="Section.TLabel").pack(anchor="w", pady=(space("lg"), 0))
+        ttk.Label(body, text="Database", style="Section.TLabel").pack(anchor="w", pady=(space("lg"), 0))
         path = ttk.Entry(body)
         path.insert(0, str(self.app.service.db_path))
         path.configure(state="readonly")

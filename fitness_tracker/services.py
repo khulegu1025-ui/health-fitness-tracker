@@ -14,7 +14,7 @@ from collections.abc import Callable
 from datetime import date, datetime, timedelta
 from enum import Enum
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 from . import analytics
 from .calculations import compute_metrics
@@ -85,7 +85,7 @@ MAX_PREFERENCE_LENGTH = 60
 
 def like_pattern(text: str) -> str:
     """Turn user text into a LIKE pattern that matches it literally ('!' escapes)."""
-    escaped = text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    escaped = text.replace("!", "!!").replace("%", "!%").replace("_", "!_").replace("[", "![")
     return f"%{escaped}%"
 
 
@@ -129,7 +129,17 @@ class TrackerService:
         A brand-new database receives a starter exercise library so the app is
         useful immediately; users can edit or delete those exercises.
         """
-        db = Database(path)
+        return cls.from_database(Database(path), starter_exercises=starter_exercises, clock=clock)
+
+    @classmethod
+    def from_database(
+        cls,
+        db: Any,
+        *,
+        starter_exercises: bool = True,
+        clock: Callable[[], datetime] | None = None,
+    ) -> "TrackerService":
+        """Prepare an open database (SQLite or SQL Server) and return a ready-to-use service."""
         try:
             is_new = db.initialize()
             service = cls(db, clock=clock)
@@ -145,6 +155,21 @@ class TrackerService:
     @property
     def db_path(self) -> str:
         return self.db.path
+
+    @property
+    def db_label(self) -> str:
+        """Short description of the database for the status bar and the Settings page."""
+        return self.db.display_name
+
+    @property
+    def db_engine(self) -> str:
+        return self.db.engine
+
+    def import_sqlite_diary(self, path: str | Path) -> dict[str, int]:
+        """Copy every record of a SQLite diary into this (empty) database."""
+        from .transfer import import_from_sqlite
+
+        return import_from_sqlite(self.db, Path(path))
 
     def close(self) -> None:
         self.db.close()

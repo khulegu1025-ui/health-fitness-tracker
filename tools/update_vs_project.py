@@ -12,8 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT_FILE = ROOT / "HealthFitnessTracker.pyproj"
 PROJECT_GUID = "{6D1E3C7A-4B52-4F0E-9A31-2C8B5E7F9D10}"
-SKIP_DIRS = {".git", ".github", ".vs", ".venv", "venv", "env", "__pycache__", "data", "exports", "logs"}
-CONTENT_SUFFIXES = {".sql", ".md", ".txt", ".cfg", ".png", ".bat", ".sh", ".yml"}
+SKIP_DIRS = {".git", ".github", ".vs", ".venv", "venv", "env", "__pycache__", "data", "exports", "logs", "database"}
+CONTENT_SUFFIXES = {".sql", ".ini", ".md", ".txt", ".cfg", ".png", ".bat", ".sh", ".yml"}
 SKIP_FILES = {"docs/REPORT.md", "docs/PRESENTATION.md", "docs/UI_UX_UPDATE.md", "UpgradeLog.htm"}
 
 TEMPLATE = """<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">

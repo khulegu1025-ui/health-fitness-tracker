@@ -8,10 +8,11 @@ if not exist ".venv\Scripts\python.exe" (
     if not exist ".venv\Scripts\python.exe" goto nopython
 )
 
-if not exist ".venv\requirements-installed.txt" (
+fc /b requirements.txt ".venv\requirements-installed.txt" >nul 2>&1
+if errorlevel 1 (
     echo Installing the requirements ...
     ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt || goto pipfail
-    echo installed> ".venv\requirements-installed.txt"
+    copy /y requirements.txt ".venv\requirements-installed.txt" >nul
 )
 
 ".venv\Scripts\python.exe" main.py %*

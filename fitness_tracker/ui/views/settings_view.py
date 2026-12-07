@@ -74,10 +74,10 @@ class SettingsView(BaseView):
         button(buttons, "Open help", self.app.show_help, kind="ghost", tooltip="Help guide (F1)").pack(
             side="left", padx=(space("sm"), 0))
 
-        data = Card(page, title="Your data", subtitle="Everything is stored in one file on this computer",
+        data = Card(page, title="Your data", subtitle="Where your records are stored",
                     icon="reports")
         data.grid(row=1, column=1, sticky="nsew", padx=(gap // 2, 0), pady=(space("lg"), 0))
-        ttk.Label(data.body, text="Database file", style="Field.TLabel").pack(anchor="w")
+        ttk.Label(data.body, text="Database", style="Field.TLabel").pack(anchor="w")
         self.path_entry = ttk.Entry(data.body)
         self.path_entry.pack(fill="x", pady=(space("xs"), space("md")))
         actions = ttk.Frame(data.body, style="Card.TFrame")

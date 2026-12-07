@@ -46,3 +46,9 @@ docs/REPORT.md
 docs/PRESENTATION.md
 docs/UI_UX_UPDATE.md
 UpgradeLog.htm
+
+database/bin/
+database/obj/
+*.dbmdl
+*.jfm
+*.sqlproj.user

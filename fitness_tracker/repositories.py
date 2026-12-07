@@ -7,8 +7,8 @@ pattern so that even the search query is a single static statement.
 """
 from __future__ import annotations
 
-import sqlite3
 from datetime import date
+from typing import Any
 
 from .db import Database
 from .models import (
@@ -32,11 +32,11 @@ def _iso(value: date | None) -> str | None:
     return None if value is None else value.isoformat()
 
 
-def _to_date(value: str) -> date:
-    return date.fromisoformat(value)
+def _to_date(value: str | date) -> date:
+    return value if isinstance(value, date) else date.fromisoformat(value)
 
 
-def _row_to_exercise(row: sqlite3.Row) -> Exercise:
+def _row_to_exercise(row: Any) -> Exercise:
     return Exercise(
         id=row["id"],
         name=row["name"],
@@ -50,7 +50,7 @@ def _row_to_exercise(row: sqlite3.Row) -> Exercise:
     )
 
 
-def _row_to_entry(row: sqlite3.Row) -> ExerciseEntry:
+def _row_to_entry(row: Any) -> ExerciseEntry:
     return ExerciseEntry(
         id=row["id"],
         log_date=_to_date(row["log_date"]),
@@ -68,7 +68,7 @@ def _row_to_entry(row: sqlite3.Row) -> ExerciseEntry:
     )
 
 
-def _row_to_meal(row: sqlite3.Row) -> MealEntry:
+def _row_to_meal(row: Any) -> MealEntry:
     return MealEntry(
         id=row["id"],
         log_date=_to_date(row["log_date"]),
@@ -82,7 +82,7 @@ def _row_to_meal(row: sqlite3.Row) -> MealEntry:
     )
 
 
-def _row_to_goal(row: sqlite3.Row) -> Goal:
+def _row_to_goal(row: Any) -> Goal:
     return Goal(
         id=row["id"],
         goal_type=GoalType(row["goal_type"]),
@@ -95,7 +95,7 @@ def _row_to_goal(row: sqlite3.Row) -> Goal:
     )
 
 
-def _row_to_totals(row: sqlite3.Row) -> DailyTotals:
+def _row_to_totals(row: Any) -> DailyTotals:
     return DailyTotals(
         log_date=_to_date(row["log_date"]),
         workouts=row["workouts"],
@@ -113,17 +113,14 @@ class SettingsRepository:
         self._db = db
 
     def get(self, key: str, default: str | None = None) -> str | None:
-        row = self._db.query_one("SELECT value FROM app_settings WHERE key = ?", (key,))
+        row = self._db.query_one('SELECT value FROM app_settings WHERE "key" = ?', (key,))
         return default if row is None else row["value"]
 
     def set(self, key: str, value: str) -> None:
-        self._db.execute(
-            """
-            INSERT INTO app_settings (key, value) VALUES (?, ?)
-            ON CONFLICT(key) DO UPDATE SET value = excluded.value
-            """,
-            (key, value),
-        )
+        with self._db.transaction():
+            cursor = self._db.execute('UPDATE app_settings SET value = ? WHERE "key" = ?', (value, key))
+            if cursor.rowcount == 0:
+                self._db.execute('INSERT INTO app_settings ("key", value) VALUES (?, ?)', (key, value))
 
 
 class ExerciseRepository:
@@ -148,7 +145,8 @@ class ExerciseRepository:
                    e.seconds_per_rep, e.minutes_per_km, e.description, COUNT(x.id) AS uses
             FROM exercises e
             LEFT JOIN exercise_entries x ON x.exercise_id = e.id
-            GROUP BY e.id
+            GROUP BY e.id, e.name, e.tracking_type, e.calorie_basis, e.met_value, e.calories_per_unit,
+                     e.seconds_per_rep, e.minutes_per_km, e.description
             ORDER BY e.name COLLATE NOCASE
             """
         )
@@ -182,7 +180,7 @@ class ExerciseRepository:
         return int(self._db.scalar("SELECT COUNT(*) FROM exercises", default=0))
 
     def insert(self, exercise: Exercise) -> int:
-        cursor = self._db.execute(
+        return self._db.insert(
             """
             INSERT INTO exercises (name, tracking_type, calorie_basis, met_value, calories_per_unit,
                                    seconds_per_rep, minutes_per_km, description)
@@ -199,7 +197,6 @@ class ExerciseRepository:
                 exercise.description,
             ),
         )
-        return int(cursor.lastrowid)
 
     def update(self, exercise: Exercise) -> bool:
         cursor = self._db.execute(
@@ -242,15 +239,12 @@ class DailyLogRepository:
         return None if value is None else int(value)
 
     def get_or_create(self, log_date: date) -> int:
-        self._db.execute(
-            "INSERT INTO daily_logs (log_date) VALUES (?) ON CONFLICT(log_date) DO NOTHING",
-            (log_date.isoformat(),),
-        )
         day_id = self.get_id(log_date)
-        assert day_id is not None
+        if day_id is None:
+            day_id = self._db.insert("INSERT INTO daily_logs (log_date) VALUES (?)", (log_date.isoformat(),))
         return day_id
 
-    def get_details(self, log_date: date) -> sqlite3.Row | None:
+    def get_details(self, log_date: date) -> Any | None:
         return self._db.query_one(
             "SELECT id, weight_kg, notes FROM daily_logs WHERE log_date = ?", (log_date.isoformat(),)
         )
@@ -290,7 +284,7 @@ class DailyLogRepository:
             """
             SELECT d.log_date,
                    d.weight_kg,
-                   d.notes <> '' AS has_notes,
+                   CASE WHEN d.notes <> '' THEN 1 ELSE 0 END AS has_notes,
                    COALESCE(x.workouts, 0) AS workouts,
                    COALESCE(x.minutes, 0)  AS minutes,
                    COALESCE(x.burned, 0)   AS burned,
@@ -440,7 +434,7 @@ class ExerciseEntryRepository:
         metrics: ExerciseMetrics,
         notes: str,
     ) -> int:
-        cursor = self._db.execute(
+        return self._db.insert(
             """
             INSERT INTO exercise_entries (daily_log_id, exercise_id, sets, reps, distance_km,
                                           duration_min, duration_estimated, calories_burned,
@@ -460,7 +454,6 @@ class ExerciseEntryRepository:
                 notes,
             ),
         )
-        return int(cursor.lastrowid)
 
     def update(
         self,
@@ -525,7 +518,7 @@ class ExerciseEntryRepository:
             JOIN daily_logs d ON d.id = x.daily_log_id
             JOIN exercises e ON e.id = x.exercise_id
             WHERE d.log_date BETWEEN ? AND ?
-            GROUP BY e.id
+            GROUP BY e.id, e.name
             ORDER BY sessions DESC, minutes DESC, e.name COLLATE NOCASE
             """,
             (start.isoformat(), end.isoformat()),
@@ -626,7 +619,7 @@ class MealRepository:
         fat_g: float | None,
         notes: str,
     ) -> int:
-        cursor = self._db.execute(
+        return self._db.insert(
             """
             INSERT INTO meal_entries (daily_log_id, name, meal_type, calories, protein_g, carbs_g,
                                       fat_g, notes)
@@ -634,7 +627,6 @@ class MealRepository:
             """,
             (day_id, name, meal_type.value, calories, protein_g, carbs_g, fat_g, notes),
         )
-        return int(cursor.lastrowid)
 
     def update(
         self,
@@ -700,7 +692,7 @@ class GoalRepository:
         return None if row is None else _row_to_goal(row)
 
     def insert(self, goal: Goal) -> int:
-        cursor = self._db.execute(
+        return self._db.insert(
             """
             INSERT INTO goals (goal_type, target_value, baseline_value, start_date, end_date,
                                is_active, notes)
@@ -716,7 +708,6 @@ class GoalRepository:
                 goal.notes,
             ),
         )
-        return int(cursor.lastrowid)
 
     def update(self, goal: Goal) -> bool:
         cursor = self._db.execute(

@@ -42,6 +42,8 @@ class Database:
       own :class:`~fitness_tracker.errors.AppError` subclasses.
     """
 
+    engine = "sqlite"
+
     def __init__(self, path: str | Path = ":memory:") -> None:
         self.path = str(path)
         if self.path != ":memory:":
@@ -118,6 +120,27 @@ class Database:
             raise DataIntegrityError(friendly_integrity_message(exc)) from exc
         except sqlite3.Error as exc:
             raise DatabaseError(f"A database operation failed: {exc}") from exc
+
+    def insert(self, sql: str, params: Params = ()) -> int:
+        """Run an ``INSERT`` and return the new row's ``id``."""
+        return int(self.execute(sql, params).lastrowid)
+
+    def executemany(self, sql: str, rows: Sequence[Sequence[Any]]) -> None:
+        try:
+            self.conn.executemany(sql, rows)
+        except sqlite3.IntegrityError as exc:
+            raise DataIntegrityError(friendly_integrity_message(exc)) from exc
+        except sqlite3.Error as exc:
+            raise DatabaseError(f"A database operation failed: {exc}") from exc
+
+    @contextmanager
+    def identity_insert(self, table: str) -> Iterator[None]:
+        """SQLite accepts explicit ``id`` values without a special mode."""
+        yield
+
+    @property
+    def display_name(self) -> str:
+        return "in-memory SQLite database" if self.path == ":memory:" else f"{Path(self.path).name} (SQLite file)"
 
     def query_all(self, sql: str, params: Params = ()) -> list[sqlite3.Row]:
         return self.execute(sql, params).fetchall()

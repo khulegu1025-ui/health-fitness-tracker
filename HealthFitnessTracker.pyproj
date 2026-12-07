@@ -33,6 +33,7 @@
     <Compile Include="fitness_tracker\charts.py" />
     <Compile Include="fitness_tracker\config.py" />
     <Compile Include="fitness_tracker\db.py" />
+    <Compile Include="fitness_tracker\db_sqlserver.py" />
     <Compile Include="fitness_tracker\errors.py" />
     <Compile Include="fitness_tracker\formatting.py" />
     <Compile Include="fitness_tracker\launcher.py" />
@@ -41,6 +42,7 @@
     <Compile Include="fitness_tracker\repositories.py" />
     <Compile Include="fitness_tracker\seed.py" />
     <Compile Include="fitness_tracker\services.py" />
+    <Compile Include="fitness_tracker\transfer.py" />
     <Compile Include="fitness_tracker\ui\__init__.py" />
     <Compile Include="fitness_tracker\ui\app.py" />
     <Compile Include="fitness_tracker\ui\base.py" />
@@ -75,15 +77,18 @@
     <Compile Include="tests\test_preferences.py" />
     <Compile Include="tests\test_reports.py" />
     <Compile Include="tests\test_services.py" />
+    <Compile Include="tests\test_sqlserver.py" />
     <Compile Include="tests\test_theme.py" />
     <Compile Include="tests\test_ui.py" />
     <Compile Include="tests\test_validation.py" />
+    <Compile Include="tools\build_sqlserver_script.py" />
     <Compile Include="tools\make_diagrams.py" />
     <Compile Include="tools\update_vs_project.py" />
   </ItemGroup>
   <ItemGroup>
     <Content Include=".gitattributes" />
     <Content Include=".gitignore" />
+    <Content Include="database.ini" />
     <Content Include="docs\CONTRIBUTION_LOG.md" />
     <Content Include="docs\diagrams\architecture.png" />
     <Content Include="docs\diagrams\er_diagram.png" />

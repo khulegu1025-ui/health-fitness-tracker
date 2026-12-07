@@ -12,11 +12,12 @@ python -m unittest -v
 - **Visual Studio:** *Test → Test Explorer → Run All*. The project is set up for `unittest` with the pattern `test_*.py`.
 - **GitHub:** [.github/workflows/tests.yml](../.github/workflows/tests.yml) runs the suite on every push and pull request. It covers Windows and Ubuntu with Python 3.10, 3.11, 3.12 and 3.13. On Ubuntu the GUI tests run under a virtual display (`xvfb`).
 - The GUI tests in `tests/test_ui.py` open the real Tk window for a moment, with the welcome screen and pop-ups replaced by recorded answers. If no display is available they are **skipped**, not failed.
-- Every test uses its own temporary or in-memory database. Running the tests never touches your diary in `data/`.
+- Every test uses its own temporary or in-memory database, or the throw-away SQL Server database `HealthFitnessTracker_Test`. Running the tests never touches your diary.
 
 ## 2. Automated test summary
 
-Last run: Windows 11, Python 3.13.7 and Python 3.11.9, **168 tests, 0 failures, 0 errors** (version 1.1.0; version 1.0.0 had 126).
+Last run: Windows 11, Python 3.13.7, **192 tests, 0 failures, 0 errors** (version 1.1.0; version 1.0.0 had 126).
+The suite was also run a second time against SQL Server 2025 Express (`FITNESS_TRACKER_TEST_SQLSERVER`): 192 tests, 0 failures.
 The GitHub workflow also covers Python 3.10 and 3.12 on Windows and Ubuntu; it starts with the first push to GitHub.
 
 | Module | Tests | What it covers |
@@ -31,7 +32,8 @@ The GitHub workflow also covers Python 3.10 and 3.12 on Windows and Ubuntu; it s
 | `tests/test_preferences.py` (new) | 15 | Saved preferences in `app_settings`: theme, welcome-screen flag, last exercise, recent activity; unknown keys and overlong values refused; values survive reopening |
 | `tests/test_theme.py` (new) | 9 | Design tokens: both palettes complete, WCAG AA contrast for text (4.5:1) and outlines (3:1), 8 px spacing grid, minimum window size, no colours or fonts hard-coded outside `theme.py` |
 | `tests/test_ui.py` | 23 | 18 interface tests (every section's header and primary action, inline errors, toasts, Ctrl+N, theme switch, welcome screen, tour, help, empty states, 1024 × 700) and 5 usability walkthrough tasks |
-| **Total** | **168** | |
+| `tests/test_sqlserver.py` (new) | 24 | T-SQL translation of `LIMIT`, `COLLATE NOCASE` and named parameters; table scripts match the SQLite columns; `create_database.sql` is up to date; on a live server: tables and filtered index, insert ids, unique names, foreign keys, cascade, one active goal, rollback, wildcard search, backup to SQLite and import |
+| **Total** | **192** | |
 
 ## 3. Test cases
 

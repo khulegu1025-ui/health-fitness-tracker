@@ -5,7 +5,9 @@ base contains no "magic numbers".
 """
 from __future__ import annotations
 
+import configparser
 import os
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
@@ -17,6 +19,51 @@ EXPORT_DIR = PROJECT_ROOT / "exports"
 LOG_DIR = PROJECT_ROOT / "logs"
 
 DB_PATH_ENV_VAR = "FITNESS_TRACKER_DB"
+DATABASE_CONFIG_PATH = PROJECT_ROOT / "database.ini"
+SQLSERVER_TABLES_DIR = PROJECT_ROOT / "database" / "Tables"
+SQLSERVER_PASSWORD_ENV_VAR = "FITNESS_TRACKER_SQL_PASSWORD"
+DEFAULT_SQLSERVER = r".\SQLEXPRESS"
+DEFAULT_SQLSERVER_DATABASE = "HealthFitnessTracker"
+
+
+@dataclass(frozen=True)
+class DatabaseSettings:
+    """Which database the app uses, read from ``database.ini``."""
+
+    engine: str = "sqlserver"
+    server: str = DEFAULT_SQLSERVER
+    database: str = DEFAULT_SQLSERVER_DATABASE
+    driver: str | None = None
+    user: str | None = None
+    fallback_to_sqlite: bool = True
+
+    @property
+    def password(self) -> str | None:
+        return os.environ.get(SQLSERVER_PASSWORD_ENV_VAR) if self.user else None
+
+
+def load_database_settings(path: Path = DATABASE_CONFIG_PATH) -> DatabaseSettings:
+    """Settings from ``database.ini``; the defaults apply when the file or a value is missing."""
+    parser = configparser.ConfigParser(interpolation=None)
+    try:
+        parser.read(path, encoding="utf-8")
+    except (OSError, configparser.Error):
+        return DatabaseSettings()
+    section = parser["database"] if parser.has_section("database") else {}
+
+    def text(key: str, default: str | None) -> str | None:
+        value = str(section.get(key, "") or "").strip()
+        return value or default
+
+    engine = (text("engine", "sqlserver") or "sqlserver").lower()
+    return DatabaseSettings(
+        engine="sqlite" if engine == "sqlite" else "sqlserver",
+        server=text("server", DEFAULT_SQLSERVER) or DEFAULT_SQLSERVER,
+        database=text("database", DEFAULT_SQLSERVER_DATABASE) or DEFAULT_SQLSERVER_DATABASE,
+        driver=text("driver", None),
+        user=text("user", None),
+        fallback_to_sqlite=(text("fallback_to_sqlite", "yes") or "yes").lower() in ("1", "yes", "true", "on"),
+    )
 
 
 def default_db_path() -> Path:
