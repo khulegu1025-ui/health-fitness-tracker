@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 from ..errors import AppError
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .components import FieldGroup
 
 log = logging.getLogger(__name__)
@@ -73,7 +73,7 @@ def guarded(parent: tk.Misc | None, form: FieldGroup | None = None) -> Iterator[
         log.info("User-facing error: %s", exc.message)
         if form is None or not form.show_error(exc):
             show_error(parent, exc)
-    except Exception as exc:  # noqa: BLE001 - last line of defence for the UI
+    except Exception as exc:
         outcome.ok = False
         outcome.error = exc
         show_error(parent, exc)

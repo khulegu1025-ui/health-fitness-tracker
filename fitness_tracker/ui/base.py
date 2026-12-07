@@ -13,7 +13,7 @@ from .components import FieldGroup, PageHeader, ScrollableFrame, button
 from .errors_ui import Outcome, confirm, guarded
 from .theme import space
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .app import App
 
 
@@ -30,7 +30,6 @@ class BaseView(ttk.Frame):
     title = ""
     purpose = ""
     icon = "dashboard"
-    #: The content keeps at least this width; narrower windows get a horizontal scrollbar instead of clipping.
     min_content_width = 720
 
     def __init__(self, parent: tk.Misc, app: App) -> None:
@@ -50,7 +49,6 @@ class BaseView(ttk.Frame):
         self.content = self.scroller.inner
         self.build()
 
-    # -- to implement in subclasses
     def build(self) -> None:
         raise NotImplementedError
 
@@ -65,11 +63,10 @@ class BaseView(ttk.Frame):
         """Ctrl+N: start a new record. By default this opens Log Activity with the exercise form."""
         self.app.show_view("log", focus="exercise")
 
-    # -- helpers
     def add_action(self, text: str, command: object, *, kind: str = "secondary",
                    tooltip: str | None = None) -> ttk.Button:
         """Add a header button. Buttons are placed right to left: add the primary action first."""
-        widget = button(self.header_actions, text, command, kind=kind, tooltip=tooltip)  # type: ignore[arg-type]
+        widget = button(self.header_actions, text, command, kind=kind, tooltip=tooltip)
         widget.pack(side="right", padx=(space("sm"), 0))
         if kind == "primary" and self.primary_button is None:
             self.primary_button = widget
@@ -86,7 +83,7 @@ class BaseView(ttk.Frame):
         """Feedback after save, edit and delete: a toast that fades by itself plus the status bar."""
         self.app.notify(text, kind)
 
-    status = notify  # older name, kept for the export helpers
+    status = notify
 
     def data_changed(self) -> None:
         """Tell the main window that records changed (updates the sidebar summary)."""

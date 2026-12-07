@@ -1,16 +1,3 @@
--- Health & Fitness Tracker - SQLite schema (version 1)
---
--- Run automatically on every launch by fitness_tracker/db.py. Every statement is
--- idempotent (IF NOT EXISTS), so it is safe to run against an existing database.
---
--- Entity overview
---   exercises         1 ---< exercise_entries >--- 1  daily_logs
---   daily_logs        1 ---< meal_entries
---   goals             (independent; one ACTIVE goal per goal_type)
---   app_settings      (key/value profile settings, e.g. default body weight)
---
--- Dates are stored as ISO-8601 text (YYYY-MM-DD), which sorts correctly.
-
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -18,7 +5,6 @@ CREATE TABLE IF NOT EXISTS app_settings (
     value TEXT NOT NULL
 );
 
--- The user's custom exercise library.
 CREATE TABLE IF NOT EXISTS exercises (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     name              TEXT    NOT NULL COLLATE NOCASE UNIQUE
@@ -37,7 +23,6 @@ CREATE TABLE IF NOT EXISTS exercises (
     CHECK (calorie_basis <> 'per_unit' OR calories_per_unit IS NOT NULL)
 );
 
--- One row per calendar day that has any record (entries, weight or notes).
 CREATE TABLE IF NOT EXISTS daily_logs (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     log_date   TEXT NOT NULL UNIQUE CHECK (date(log_date) IS log_date),
@@ -46,8 +31,6 @@ CREATE TABLE IF NOT EXISTS daily_logs (
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
--- Exercises performed on a day. Minutes and calories are calculated when the
--- entry is saved; weight_kg_used records the body weight used in the formula.
 CREATE TABLE IF NOT EXISTS exercise_entries (
     id                 INTEGER PRIMARY KEY AUTOINCREMENT,
     daily_log_id       INTEGER NOT NULL REFERENCES daily_logs(id) ON DELETE CASCADE,
@@ -63,7 +46,6 @@ CREATE TABLE IF NOT EXISTS exercise_entries (
     created_at         TEXT    NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
--- Meals eaten on a day.
 CREATE TABLE IF NOT EXISTS meal_entries (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     daily_log_id INTEGER NOT NULL REFERENCES daily_logs(id) ON DELETE CASCADE,
@@ -77,7 +59,6 @@ CREATE TABLE IF NOT EXISTS meal_entries (
     created_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
--- Goals. baseline_value stores the starting body weight of a weight goal.
 CREATE TABLE IF NOT EXISTS goals (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     goal_type      TEXT NOT NULL
@@ -96,7 +77,6 @@ CREATE INDEX IF NOT EXISTS ix_exercise_entries_exercise  ON exercise_entries(exe
 CREATE INDEX IF NOT EXISTS ix_meal_entries_daily_log     ON meal_entries(daily_log_id);
 CREATE INDEX IF NOT EXISTS ix_meal_entries_name          ON meal_entries(name COLLATE NOCASE);
 
--- Enforces "only one active goal per type" inside the database itself.
 CREATE UNIQUE INDEX IF NOT EXISTS ux_goals_one_active_per_type
     ON goals(goal_type) WHERE is_active = 1;
 

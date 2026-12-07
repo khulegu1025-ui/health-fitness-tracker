@@ -38,9 +38,9 @@ def setup_logging() -> Path | None:
     path: Path | None = LOG_DIR / "fitness_tracker.log"
     try:
         LOG_DIR.mkdir(parents=True, exist_ok=True)
-        handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=3,  # type: ignore[arg-type]
+        handler = RotatingFileHandler(path, maxBytes=1_000_000, backupCount=3,
                                       encoding="utf-8")
-    except OSError:  # read-only folder: log to the console instead
+    except OSError:
         handler = logging.StreamHandler()
         path = None
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
@@ -55,10 +55,10 @@ def enable_high_dpi() -> None:
     try:
         import ctypes
 
-        ctypes.windll.shcore.SetProcessDpiAwareness(1)  # type: ignore[attr-defined]
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except (AttributeError, OSError):
         try:
-            ctypes.windll.user32.SetProcessDPIAware()  # type: ignore[attr-defined]
+            ctypes.windll.user32.SetProcessDPIAware()
         except (AttributeError, OSError):
             pass
 
@@ -74,7 +74,7 @@ def _startup_error(message: str) -> None:
         root.withdraw()
         messagebox.showerror(f"{APP_NAME} could not start", message, parent=root)
         root.destroy()
-    except Exception:  # noqa: BLE001 - nothing more we can do
+    except Exception:
         pass
 
 
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         from .ui.app import App
 
         app = App(service)
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         log.exception("The window could not be created")
         service.close()
         hint = f"\n\nDetails: {log_path}" if log_path else ""

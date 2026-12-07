@@ -82,7 +82,7 @@ class ExerciseEntryForm(ttk.Frame):
             hint="Choose what you did.", sticky="ew",
             tooltip="Each exercise knows how its calories are worked out. Add your own on the Exercises page."))
         self.exercise_field.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, space("md")))
-        self.exercise_combo: ttk.Combobox = self.exercise_field.input  # type: ignore[assignment]
+        self.exercise_combo: ttk.Combobox = self.exercise_field.input
 
         self.sets_field = add(FormField(
             self, "Sets", lambda p: ttk.Spinbox(p, from_=1, to=100, increment=1, textvariable=self.sets_var,
@@ -101,10 +101,10 @@ class ExerciseEntryForm(ttk.Frame):
         self.notes_field = add(FormField(
             self, "Notes", lambda p: ttk.Entry(p, textvariable=self.notes_var), sticky="ew",
             hint="Optional. Example: easy pace, felt good"))
-        self.sets_spin: ttk.Spinbox = self.sets_field.input  # type: ignore[assignment]
-        self.reps_entry: ttk.Entry = self.reps_field.input  # type: ignore[assignment]
-        self.distance_entry: ttk.Entry = self.distance_field.input  # type: ignore[assignment]
-        self.duration_entry: ttk.Entry = self.duration_field.input  # type: ignore[assignment]
+        self.sets_spin: ttk.Spinbox = self.sets_field.input
+        self.reps_entry: ttk.Entry = self.reps_field.input
+        self.distance_entry: ttk.Entry = self.distance_field.input
+        self.duration_entry: ttk.Entry = self.duration_field.input
         self._amount_grid = {
             self.sets_field: (2, 0), self.reps_field: (2, 1), self.distance_field: (3, 0),
             self.duration_field: (3, 1),
@@ -141,7 +141,6 @@ class ExerciseEntryForm(ttk.Frame):
 
         self.reload_exercises(prefer_last_used=True)
 
-    # -- exercise list
     def reload_exercises(self, *, prefer_last_used: bool = False) -> None:
         """Refresh the exercise list (after the library changes); keeps the current choice if possible.
 
@@ -190,7 +189,6 @@ class ExerciseEntryForm(ttk.Frame):
             self.duration_field.set_hint("Example: 30" if required else "Example: 30. Leave blank to estimate it.")
         self.schedule_preview()
 
-    # -- values
     def values(self) -> dict[str, object]:
         """The inputs as keyword arguments for ``log_exercise`` / ``update_exercise_entry``.
 
@@ -218,7 +216,6 @@ class ExerciseEntryForm(ttk.Frame):
         self.sets_var.set("" if entry.sets is None else str(entry.sets))
         self.reps_var.set("" if entry.reps is None else str(entry.reps))
         self.distance_var.set(_number_text(entry.distance_km))
-        # An estimated duration is left blank so it is re-estimated if the amount changes.
         self.duration_var.set("" if entry.duration_estimated else _number_text(entry.duration_min))
         self.notes_var.set(entry.notes)
 
@@ -241,7 +238,6 @@ class ExerciseEntryForm(ttk.Frame):
         else:
             self.duration_entry.focus_set()
 
-    # -- live preview
     def schedule_preview(self) -> None:
         """Recalculate once after the current burst of changes (cheap debounce)."""
         if not self._preview_pending:
@@ -277,7 +273,7 @@ class ExerciseEntryForm(ttk.Frame):
                 raise ValidationError("Choose a date to see the calories.")
             values = self.values()
             values.pop("notes")
-            metrics = self.service.preview_exercise(log_date, **values)  # type: ignore[arg-type]
+            metrics = self.service.preview_exercise(log_date, **values)
         except AppError as exc:
             self.preview_value.configure(text="–")
             self.preview_detail.configure(text=self._missing_amount_hint(exercise) or exc.message)
@@ -335,7 +331,7 @@ class MealForm(ttk.Frame):
             hint="Example: Chicken salad. Pick an earlier meal to fill in the rest.", sticky="ew",
             keys=("Meal name", "Name")))
         self.name_field.grid(row=1, column=0, columnspan=3, sticky="ew", pady=(0, space("md")))
-        self.name_combo: ttk.Combobox = self.name_field.input  # type: ignore[assignment]
+        self.name_combo: ttk.Combobox = self.name_field.input
         self.name_combo.bind("<<ComboboxSelected>>", lambda _e: self._apply_template())
 
         self.type_field = add(FormField(
@@ -347,7 +343,7 @@ class MealForm(ttk.Frame):
             required=True, hint="Example: 450", keys=("Calories", "Calories (kcal)"),
             tooltip="The energy in the meal, from the food label or a calorie table."))
         self.calories_field.grid(row=2, column=1, columnspan=2, sticky="new", pady=(0, space("md")))
-        self.calories_entry: ttk.Entry = self.calories_field.input  # type: ignore[assignment]
+        self.calories_entry: ttk.Entry = self.calories_field.input
 
         macro_inputs = []
         for column, (label, var, example) in enumerate((("Protein (g)", self.protein_var, "Optional. Example: 30"),
@@ -357,7 +353,7 @@ class MealForm(ttk.Frame):
                                   wrap=150))
             field.grid(row=3, column=column, sticky="new", padx=(0, gap) if column < 2 else 0,
                        pady=(0, space("md")))
-            watch_number(var, field.input)  # type: ignore[arg-type]
+            watch_number(var, field.input)
             field.watch(var)
             macro_inputs.append(field.input)
 

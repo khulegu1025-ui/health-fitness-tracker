@@ -23,7 +23,7 @@ from .errors_ui import guarded
 from .icons import IconTile
 from .theme import C, SIZE, px, space
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .app import App
 
 
@@ -89,7 +89,7 @@ class WelcomeDialog(Dialog):
                     keys=("Body weight (kg)", "Default body weight (kg)", "Body weight")))
                 self.weight_field.grid(row=2, column=1, sticky="w", pady=(space("sm"), 0))
                 self.weight_field.watch(self.weight_var)
-                self.weight_entry: ttk.Entry = self.weight_field.input  # type: ignore[assignment]
+                self.weight_entry: ttk.Entry = self.weight_field.input
                 self.weight_entry.bind("<Return>", lambda _e: self.finish("tour"))
 
         left = ttk.Frame(self.button_bar)

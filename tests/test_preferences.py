@@ -75,7 +75,6 @@ class OnboardingTests(unittest.TestCase):
         service.close()
 
     def test_an_existing_diary_is_never_interrupted(self):
-        # Diaries created before the welcome screen existed have data but no flag.
         service = make_service()
         running = add_exercise(service, "Running")
         service.log_exercise(TODAY, running.id, distance_km=5)
@@ -116,7 +115,6 @@ class RecentEntriesTests(unittest.TestCase):
         self.oldest = self.service.log_exercise(TODAY - timedelta(days=3), running.id, distance_km=4)
         self.middle = self.service.log_exercise(TODAY - timedelta(days=1), pushups.id, sets=2, reps=12)
         self.newest = self.service.log_exercise(TODAY, running.id, distance_km=6)
-        # Logged later but for an earlier day: day order wins over insertion order.
         self.backfilled = self.service.log_exercise(TODAY - timedelta(days=2), running.id, distance_km=3)
 
     def tearDown(self):
@@ -142,7 +140,7 @@ class PersistenceTests(unittest.TestCase):
             service.complete_onboarding()
             service.close()
 
-            for _ in range(2):  # opening twice must be harmless (idempotent start-up)
+            for _ in range(2):
                 service = TrackerService.open(path, clock=FixedClock())
                 self.assertEqual(service.theme_mode(), "dark")
                 self.assertEqual(service.get_preference(LAST_VIEW_SETTING), "calendar")

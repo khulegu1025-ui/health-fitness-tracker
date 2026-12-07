@@ -31,8 +31,8 @@ class ReportContentTests(unittest.TestCase):
         self.service = make_service()
         running = add_exercise(self.service, "Running")
         plank = add_exercise(self.service, "Plank")
-        self.service.log_exercise(d("2026-12-01"), running.id, distance_km=5)      # 30 min
-        self.service.log_exercise(d("2026-12-02"), running.id, distance_km=10)     # 60 min, best day
+        self.service.log_exercise(d("2026-12-01"), running.id, distance_km=5)
+        self.service.log_exercise(d("2026-12-02"), running.id, distance_km=10)
         self.service.log_exercise(d("2026-12-02"), plank.id, duration_min=5)
         self.service.log_meal(d("2026-12-01"), "Lunch", MealType.LUNCH, 700)
         self.service.log_meal(d("2026-12-03"), "Dinner", MealType.DINNER, 2600)
@@ -47,7 +47,7 @@ class ReportContentTests(unittest.TestCase):
 
     def test_totals_and_averages(self):
         r = self.report
-        self.assertEqual(r.elapsed_days, 6)              # Monday..Saturday (today)
+        self.assertEqual(r.elapsed_days, 6)
         self.assertFalse(r.complete)
         self.assertEqual(r.total_minutes, 95)
         self.assertEqual(r.total_consumed, 3300)
@@ -75,7 +75,7 @@ class ReportContentTests(unittest.TestCase):
 
     def test_monthly_report(self):
         report = build_report(self.service, ReportKind.MONTHLY, TODAY)
-        self.assertEqual(report.elapsed_days, 5)          # 1-5 December
+        self.assertEqual(report.elapsed_days, 5)
         self.assertEqual(report.workouts, 3)
 
     def test_future_period_has_no_days(self):
@@ -119,7 +119,7 @@ class ExportTests(unittest.TestCase):
         blocker = Path(self.tmp.name) / "file.txt"
         blocker.write_text("x")
         with self.assertRaises(ExportError):
-            export_text(self.report, blocker / "report.txt")   # a file cannot contain files
+            export_text(self.report, blocker / "report.txt")
 
     def test_seed_never_mixes_with_existing_data(self):
         with self.assertRaises(DataIntegrityError):

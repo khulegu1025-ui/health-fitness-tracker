@@ -64,7 +64,7 @@ class _AppTestCase(unittest.TestCase):
 
         app = App(self.service)
         app.withdraw()
-        app.report_callback_exception = self._callback_error  # type: ignore[method-assign]
+        app.report_callback_exception = self._callback_error
         return app
 
     def tearDown(self):
@@ -72,7 +72,7 @@ class _AppTestCase(unittest.TestCase):
 
         if self.app is not None:
             self.app.destroy()
-        theme.C.palette = theme.LIGHT  # a test that switched to dark must not leak into the next one
+        theme.C.palette = theme.LIGHT
         self.service.close()
 
     def _record(self, kind):
@@ -158,7 +158,6 @@ class UiSmokeTests(_AppTestCase):
         self.assertEqual(form.reps_var.get(), "ten", "the user's input must not be cleared")
         self.assertIn("Invalid", str(form.reps_entry.cget("style")))
         self.assertFalse(self.messages, "no pop-up for a validation error")
-        # Typing again clears the error straight away.
         form.reps_var.set("10")
         self.assertFalse(form.reps_field.error)
 
@@ -251,7 +250,7 @@ class UiSmokeTests(_AppTestCase):
         while tour.index < len(tour.steps) - 1:
             tour.next()
             visited.append(self.app.current)
-        tour.next()  # "Start logging"
+        tour.next()
         self.assertEqual(visited[0], "dashboard")
         self.assertIn("calendar", visited)
         self.assertEqual(self.app.current, "log")
@@ -265,7 +264,7 @@ class UiSmokeTests(_AppTestCase):
         self.app.show_help("shortcuts")
         window = self.app._help_window
         self.assertEqual(window.shortcut_table.row_count(), len(SHORTCUTS))
-        self.app.show_help("guide")  # a second call reuses the same window
+        self.app.show_help("guide")
         self.assertIs(self.app._help_window, window)
 
     def test_fits_the_minimum_window_size(self):
@@ -320,7 +319,6 @@ class UsabilityWalkthroughTests(_AppTestCase):
     """The five tasks of the usability evaluation, step by step as a participant does them."""
 
     def test_task_1_log_a_run(self):
-        # Dashboard -> Quick Log -> choose Running -> type 5 km -> Enter
         self.app.show_view("dashboard")
         self.app.views["dashboard"].quick_log()
         self.assertEqual(self.app.current, "log")
@@ -333,7 +331,6 @@ class UsabilityWalkthroughTests(_AppTestCase):
         self.assertIn("Saved Running", self.app.toast.last_text)
 
     def test_task_2_find_yesterdays_meals(self):
-        # Meals -> From = yesterday, To = yesterday
         yesterday = TODAY - timedelta(days=1)
         expected = len(self.service.get_day(yesterday).meals)
         self.assertGreater(expected, 0)
@@ -346,7 +343,6 @@ class UsabilityWalkthroughTests(_AppTestCase):
         self.assertIn(f"{expected} meal", view.summary_label.cget("text"))
 
     def test_task_3_edit_a_record(self):
-        # Log Activity -> double-click the latest run -> add 1 km to the distance -> Save changes
         from fitness_tracker.ui.dialogs import ExerciseEntryDialog
 
         entry = next(e for e in self.service.recent_exercise_entries(50) if e.exercise_name == "Running")
@@ -361,7 +357,6 @@ class UsabilityWalkthroughTests(_AppTestCase):
         self.assertIsInstance(dialog.result, type(entry))
 
     def test_task_4_set_a_weekly_goal(self):
-        # Goals -> Goal: Weekly exercise minutes -> Target 200 -> Save goal
         self.app.show_view("goals")
         view = self.app.views["goals"]
         view.type_var.set(GoalType.WEEKLY_MINUTES.label)
@@ -372,7 +367,6 @@ class UsabilityWalkthroughTests(_AppTestCase):
         self.assertIn("Saved goal", self.app.toast.last_text)
 
     def test_task_5_export_a_report(self):
-        # Reports -> Export as text -> Save
         self.app.show_view("reports")
         view = self.app.views["reports"]
         with tempfile.TemporaryDirectory() as folder:

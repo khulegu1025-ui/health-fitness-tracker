@@ -76,8 +76,8 @@ class ChartsView(BaseView):
             bar, "To", lambda p: DateField(p, initial=today, today_getter=self.service.today, label="To date",
                                            on_change=lambda _d: self._custom_changed()),
             keys=("To date", "To")))
-        self.start_field: DateField = self.start_box.input  # type: ignore[assignment]
-        self.end_field: DateField = self.end_box.input  # type: ignore[assignment]
+        self.start_field: DateField = self.start_box.input
+        self.end_field: DateField = self.end_box.input
         self.start_box.watch(self.start_field.var)
         self.end_box.watch(self.end_field.var)
         for column, field in enumerate((chart_field, period_field, self.start_box, self.end_box)):
@@ -99,7 +99,7 @@ class ChartsView(BaseView):
     def on_show(self, **kwargs: object) -> None:
         kind = kwargs.get("chart")
         if isinstance(kind, str) and kind in charts.CHART_KINDS:
-            self.chart_var.set(kind)   # the trace redraws
+            self.chart_var.set(kind)
         else:
             self._period_changed()
 

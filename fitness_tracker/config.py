@@ -9,7 +9,6 @@ import os
 from datetime import date
 from pathlib import Path
 
-# --- File locations -----------------------------------------------------------
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_DIR.parent
 SCHEMA_PATH = PACKAGE_DIR / "schema.sql"
@@ -30,24 +29,22 @@ def default_db_path() -> Path:
     return Path(override).expanduser() if override else DATA_DIR / "fitness_tracker.db"
 
 
-# --- Body and exercise defaults -----------------------------------------------
-DEFAULT_WEIGHT_KG = 70.0          # used until the user logs a body weight
-DEFAULT_SECONDS_PER_REP = 3.0     # to estimate minutes for rep-based exercises
-DEFAULT_MINUTES_PER_KM = 6.0      # to estimate minutes for distance exercises
+DEFAULT_WEIGHT_KG = 70.0
+DEFAULT_SECONDS_PER_REP = 3.0
+DEFAULT_MINUTES_PER_KM = 6.0
 
-# --- Validation limits (all inclusive) ----------------------------------------
 SETS_RANGE = (1, 100)
 REPS_RANGE = (1, 10_000)
 DISTANCE_KM_RANGE = (0.01, 1_000.0)
-DURATION_MIN_RANGE = (0.01, 1_440.0)         # at most one full day
+DURATION_MIN_RANGE = (0.01, 1_440.0)
 MET_RANGE = (0.5, 30.0)
 CALORIES_PER_UNIT_RANGE = (0.001, 1_000.0)
 SECONDS_PER_REP_RANGE = (0.5, 600.0)
 MINUTES_PER_KM_RANGE = (0.5, 60.0)
 BODY_WEIGHT_RANGE = (20.0, 500.0)
-MEAL_CALORIES_RANGE = (0.0, 10_000.0)        # 0 kcal is valid (water, black coffee)
+MEAL_CALORIES_RANGE = (0.0, 10_000.0)
 MACRO_GRAMS_RANGE = (0.0, 2_000.0)
-MAX_ENTRY_CALORIES = 20_000.0                # sanity limit for one exercise entry
+MAX_ENTRY_CALORIES = 20_000.0
 GOAL_TARGET_RANGES = {
     "daily_burn": (1.0, 10_000.0),
     "weekly_minutes": (1.0, 10_080.0),
@@ -62,9 +59,6 @@ MAX_MEAL_NAME_LENGTH = 80
 MAX_NOTES_LENGTH = 500
 MAX_DESCRIPTION_LENGTH = 300
 
-# --- Goal evaluation ----------------------------------------------------------
-# Daily goals are judged against how much of the "active day" has passed, so
-# 50% of a daily target by 14:00 counts as "on track".
 ACTIVE_DAY_START_HOUR = 6
 ACTIVE_DAY_END_HOUR = 22
 WEIGHT_MAINTAIN_TOLERANCE_KG = 0.5

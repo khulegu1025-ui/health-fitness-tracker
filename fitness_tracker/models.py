@@ -9,7 +9,6 @@ from typing import Literal, TypeVar
 from .config import DEFAULT_MINUTES_PER_KM, DEFAULT_SECONDS_PER_REP
 
 
-# --- Enumerations -------------------------------------------------------------
 class TrackingType(str, Enum):
     """How an exercise is measured when it is logged."""
 
@@ -116,7 +115,6 @@ def describe_amount(
     return f"{duration_min or 0:g} min"
 
 
-# --- Data classes ---------------------------------------------------------------
 @dataclass
 class Exercise:
     """An exercise definition in the user's custom library."""
@@ -215,7 +213,7 @@ class Goal:
     target_value: float
     start_date: date
     end_date: date | None = None
-    baseline_value: float | None = None   # starting body weight for weight goals
+    baseline_value: float | None = None
     is_active: bool = True
     notes: str = ""
     id: int | None = None
@@ -232,7 +230,7 @@ class GoalProgress:
 
     goal: Goal
     current_value: float | None
-    fraction: float          # 0.0 - 1.0, drives the progress bar
+    fraction: float
     status: GoalStatus
     detail: str
 

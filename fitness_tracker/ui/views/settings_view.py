@@ -25,7 +25,6 @@ class SettingsView(BaseView):
         page.columnconfigure(1, weight=1, uniform="settings")
         gap = space("md")
 
-        # Profile
         profile = Card(page, title="Profile", subtitle="Used to work out the calories you burn", icon="dashboard")
         profile.grid(row=0, column=0, sticky="nsew", padx=(0, gap // 2))
         self.fields = FieldGroup()
@@ -40,7 +39,7 @@ class SettingsView(BaseView):
             entry.bind("<Escape>", lambda _e: self.refresh())
             button(frame, "Save weight", self._save_weight, tooltip="Save the default body weight (Enter)").pack(
                 side="left", padx=(space("sm"), 0))
-            frame.entry = entry  # type: ignore[attr-defined]
+            frame.entry = entry
             return frame
 
         self.weight_field = self.fields.add(FormField(
@@ -54,7 +53,6 @@ class SettingsView(BaseView):
         self.profile_label.pack(anchor="w", fill="x", pady=(space("md"), 0))
         auto_wrap(self.profile_label)
 
-        # Appearance
         appearance = Card(page, title="Appearance", subtitle="Applies straight away and is remembered",
                           icon="settings")
         appearance.grid(row=1, column=0, sticky="nsew", padx=(0, gap // 2), pady=(space("lg"), 0))
@@ -67,7 +65,6 @@ class SettingsView(BaseView):
                             command=lambda v=value: self.app.set_theme(v)).pack(anchor="w")
             ttk.Label(row, text=note, style="CardHint.TLabel").pack(anchor="w", padx=(px(22), 0))
 
-        # Getting started
         start = Card(page, title="Getting started", subtitle="See the introduction again at any time", icon="help")
         start.grid(row=0, column=1, sticky="nsew", padx=(gap // 2, 0))
         buttons = ttk.Frame(start.body, style="Card.TFrame")
@@ -77,7 +74,6 @@ class SettingsView(BaseView):
         button(buttons, "Open help", self.app.show_help, kind="ghost", tooltip="Help guide (F1)").pack(
             side="left", padx=(space("sm"), 0))
 
-        # Data
         data = Card(page, title="Your data", subtitle="Everything is stored in one file on this computer",
                     icon="reports")
         data.grid(row=1, column=1, sticky="nsew", padx=(gap // 2, 0), pady=(space("lg"), 0))

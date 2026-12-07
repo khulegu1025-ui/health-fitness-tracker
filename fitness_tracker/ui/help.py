@@ -12,10 +12,9 @@ from .icons import IconTile
 from .theme import C, px, space
 from .widgets import Column, DataTable
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .app import App
 
-#: Two or three plain sentences per section, in sidebar order (also used by the tests and the README).
 GUIDE: tuple[tuple[str, str, str, str], ...] = (
     ("dashboard", "dashboard", "Dashboard",
      "The Dashboard shows today at a glance: calories burned, calories eaten, net calories and exercise "

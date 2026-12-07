@@ -59,7 +59,6 @@ PAGES = (
 )
 PAGE_KEYS = tuple(page.key for page in PAGES)
 
-#: (keys, what they do) - shown in Help > Keyboard shortcuts and in the README.
 SHORTCUTS: tuple[tuple[str, str], ...] = (
     ("Ctrl+1 … Ctrl+9, Ctrl+0", "Open a section (in sidebar order; Ctrl+0 is Settings)"),
     ("Ctrl+N", "Start a new entry in the current section"),
@@ -76,7 +75,6 @@ SHORTCUTS: tuple[tuple[str, str], ...] = (
     ("Calendar", "Arrow keys move the selection; Page Up/Down change the month"),
 )
 
-#: Below this window width the sidebar shows icons only (with tooltips), leaving room for the content.
 COMPACT_SIDEBAR_BELOW = 1180
 
 
@@ -105,7 +103,6 @@ class NavItem(tk.Frame):
             widget.bind("<Enter>", lambda _e: self._set_hover(True), add="+")
             widget.bind("<Leave>", lambda _e: self._set_hover(False), add="+")
             if widget is not self:
-                # The whole row shows the tooltip, not just its frame.
                 widget.bind("<Enter>", self.tooltip._schedule, add="+")
                 widget.bind("<Leave>", self.tooltip.hide, add="+")
         self.bind("<Return>", lambda _e: self._command())
@@ -177,7 +174,6 @@ class App(tk.Tk):
         self.on_data_changed()
         self.after(300, self._first_run)
 
-    # -- window setup
     def _fit_to_screen(self) -> None:
         width = min(px(SIZE["start_width"]), self.winfo_screenwidth() - 60)
         height = min(px(SIZE["start_height"]), self.winfo_screenheight() - 100)
@@ -292,7 +288,7 @@ class App(tk.Tk):
 
     def _bind_shortcuts(self) -> None:
         for index, page in enumerate(PAGES, start=1):
-            digit = index % 10   # the tenth section (Settings) is Ctrl+0
+            digit = index % 10
             self.bind_all(f"<Control-Key-{digit}>", lambda _e, key=page.key: self.show_view(key))
         self.bind_all("<Control-n>", lambda _e: self.new_entry())
         self.bind_all("<Control-l>", lambda _e: self.show_view("log", date=self.service.today()))
@@ -302,7 +298,6 @@ class App(tk.Tk):
         self.bind_all("<F1>", lambda _e: self.show_help())
         self.bind_all("<F5>", lambda _e: self.refresh_current())
 
-    # -- navigation
     def show_view(self, key: str, **kwargs: object) -> None:
         """Show a section (creating it the first time) and refresh it."""
         page = next(p for p in PAGES if p.key == key)
@@ -320,7 +315,7 @@ class App(tk.Tk):
             self.title(f"{page.label} - {APP_NAME}")
             view.on_show(**kwargs)
             self.service.set_preference(LAST_VIEW_SETTING, key)
-        except Exception as exc:  # noqa: BLE001 - a section must never take the app down
+        except Exception as exc:
             show_error(self, exc)
 
     def new_entry(self) -> None:
@@ -345,7 +340,7 @@ class App(tk.Tk):
         try:
             today = self.service.get_day(self.service.today())
             streak = self.service.current_streak()
-        except Exception:  # noqa: BLE001 - the summary is informational only
+        except Exception:
             log.exception("Could not update the sidebar summary")
             return
         days = "day" if streak == 1 else "days"
@@ -353,7 +348,6 @@ class App(tk.Tk):
             text=f"Today\n{today.total_consumed:,.0f} kcal eaten  ·  {today.total_burned:,.0f} burned\n"
                  f"{today.total_minutes:,.0f} min exercise  ·  {streak} {days} in a row")
 
-    # -- appearance
     def set_theme(self, mode: str) -> None:
         """Switch between the light and dark theme and rebuild the window in the new colours."""
         if mode == self.theme_mode:
@@ -376,7 +370,6 @@ class App(tk.Tk):
         self.on_data_changed()
         self.notify(f"{mode.title()} theme on", "info")
 
-    # -- onboarding and help
     def _first_run(self) -> None:
         if self.service.needs_onboarding():
             self.show_welcome()
@@ -408,13 +401,12 @@ class App(tk.Tk):
         from .help import HelpWindow
 
         if self._help_window is not None and self._help_window.winfo_exists():
-            self._help_window.select(tab)  # type: ignore[attr-defined]
+            self._help_window.select(tab)
             self._help_window.deiconify()
             self._help_window.lift()
             return
         self._help_window = HelpWindow(self, tab=tab)
 
-    # -- data actions
     def load_sample_data(self) -> None:
         if self.service.has_log_data():
             self.notify("Sample data can only be added to an empty diary, so it never mixes with your own "
@@ -444,11 +436,11 @@ class App(tk.Tk):
         with guarded(self):
             EXPORT_DIR.mkdir(parents=True, exist_ok=True)
             if sys.platform.startswith("win"):
-                os.startfile(EXPORT_DIR)  # type: ignore[attr-defined]  # noqa: S606
+                os.startfile(EXPORT_DIR)
             elif sys.platform == "darwin":
-                subprocess.run(["open", str(EXPORT_DIR)], check=False)  # noqa: S603, S607
+                subprocess.run(["open", str(EXPORT_DIR)], check=False)
             else:
-                subprocess.run(["xdg-open", str(EXPORT_DIR)], check=False)  # noqa: S603, S607
+                subprocess.run(["xdg-open", str(EXPORT_DIR)], check=False)
 
     def quit_app(self) -> None:
         try:
@@ -459,15 +451,13 @@ class App(tk.Tk):
     def destroy(self) -> None:
         """Cancel pending timers (debounced filters, previews, toasts) before the window goes away."""
         try:
-            # Cancel at Tcl level only: each widget still deletes its own callback command when destroyed.
             for after_id in self.tk.splitlist(self.tk.call("after", "info")):
                 self.tk.call("after", "cancel", after_id)
         except tk.TclError:
             pass
         super().destroy()
 
-    # -- error safety net
-    def report_callback_exception(  # type: ignore[override]
+    def report_callback_exception(
         self, exc: type[BaseException], val: BaseException, tb: TracebackType | None
     ) -> None:
         """Any exception that escapes an event handler is logged and shown, never fatal."""

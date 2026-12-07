@@ -78,7 +78,7 @@ class Dialog(tk.Toplevel):
 class DatePickerDialog(Dialog):
     """A small month calendar; clicking a day returns it."""
 
-    CLEARED = object()   # returned by "Clear" when a blank date is allowed
+    CLEARED = object()
 
     def __init__(self, parent: tk.Misc, *, initial: date, today: date, max_date: date | None = None,
                  allow_clear: bool = False) -> None:
@@ -98,11 +98,10 @@ class DatePickerDialog(Dialog):
         Tooltip(following, "Next month (Page Down)")
         card = Card(self.body, padding=space("xs"))
         card.pack()
-        # Click chooses a day; arrow keys only move the highlight and Enter chooses it.
         self.month_grid = MonthGrid(card.body, today_getter=lambda: today, on_select=self._choose,
                                     on_activate=self._choose, on_month_change=self._month_changed,
                                     max_date=max_date, compact=True, notify_on_keys=False,
-                                    width=7 * 38, height=6 * 32 + 22)  # scaled by MonthGrid
+                                    width=7 * 38, height=6 * 32 + 22)
         self.month_grid.pack()
         self.month_grid.selected = initial
         self.month_grid.show_month(initial.year, initial.month)
@@ -141,7 +140,7 @@ class ExerciseEntryDialog(Dialog):
             card.body, "Date", lambda p: DateField(p, initial=entry.log_date, today_getter=service.today,
                                                    on_change=lambda _d: self.form.schedule_preview()),
             required=True, hint="Example: 2026-12-05")
-        self.date_field: DateField = self.date_form_field.input  # type: ignore[assignment]
+        self.date_field: DateField = self.date_form_field.input
         self.date_form_field.pack(fill="x", pady=(0, space("md")))
         self.form.pack(fill="both", expand=True)
         self.form.fields.add(self.date_form_field)
@@ -153,7 +152,7 @@ class ExerciseEntryDialog(Dialog):
     def apply(self) -> bool:
         with guarded(self, self.form.fields) as outcome:
             self.result = self.service.update_exercise_entry(self.entry.id, self.date_field.get(),
-                                                             **self.form.values())  # type: ignore[arg-type]
+                                                             **self.form.values())
         return bool(outcome)
 
 
@@ -170,7 +169,7 @@ class MealDialog(Dialog):
         self.date_form_field = FormField(
             card.body, "Date", lambda p: DateField(p, initial=meal.log_date, today_getter=service.today),
             required=True, hint="Example: 2026-12-05")
-        self.date_field: DateField = self.date_form_field.input  # type: ignore[assignment]
+        self.date_field: DateField = self.date_form_field.input
         self.date_form_field.pack(fill="x", pady=(0, space("md")))
         self.form = MealForm(card.body, service, on_submit=self.ok, on_cancel=self.cancel)
         self.form.pack(fill="both", expand=True)
@@ -183,7 +182,7 @@ class MealDialog(Dialog):
     def apply(self) -> bool:
         with guarded(self, self.form.fields) as outcome:
             self.result = self.service.update_meal(self.meal.id, self.date_field.get(),
-                                                   **self.form.values())  # type: ignore[arg-type]
+                                                   **self.form.values())
         return bool(outcome)
 
 

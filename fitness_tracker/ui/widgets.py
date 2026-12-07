@@ -30,7 +30,7 @@ from ..config import EARLIEST_DATE
 from ..models import DailyTotals
 from ..validation import parse_optional_date
 from . import theme
-from .components import (  # noqa: F401 - re-exported for the views
+from .components import (
     Card, EmptyState, GoalProgressRow, ScrollableFrame, StatCard, StatusBadge, StatusBar, Tooltip,
 )
 from .theme import C, px, space
@@ -39,7 +39,6 @@ DateGetter = Callable[[], date]
 Command = Callable[[], object]
 
 
-# --- Input helpers ---------------------------------------------------------------------------
 def watch_number(var: tk.StringVar, widget: ttk.Entry | ttk.Spinbox, *, integer: bool = False) -> None:
     """Live check with ``trace_add``: the field turns red while its text is not a valid number.
 
@@ -59,7 +58,7 @@ def watch_number(var: tk.StringVar, widget: ttk.Entry | ttk.Spinbox, *, integer:
                 valid = False
         try:
             widget.configure(style=base if valid else f"Invalid.{base}")
-        except tk.TclError:  # widget already destroyed
+        except tk.TclError:
             pass
 
     var.trace_add("write", check)
@@ -76,11 +75,10 @@ def set_state(widgets: Iterable[tk.Misc], enabled: bool) -> None:
 
 def readonly_combobox(parent: tk.Misc, variable: tk.StringVar, values: Sequence[str], width: int = 18) -> ttk.Combobox:
     combo = ttk.Combobox(parent, textvariable=variable, values=list(values), state="readonly", width=width)
-    combo._readonly = True  # type: ignore[attr-defined]
+    combo._readonly = True
     return combo
 
 
-# --- Date field --------------------------------------------------------------------------------
 class DateField(ttk.Frame):
     """A date entry (YYYY-MM-DD) with previous/next day buttons and a pop-up calendar.
 
@@ -137,7 +135,6 @@ class DateField(ttk.Frame):
         self.entry.bind("<Up>", lambda _e: self.shift(1))
         self.entry.bind("<Down>", lambda _e: self.shift(-1))
 
-    # -- value access
     def _parse(self) -> date | None:
         """Return the date, ``None`` for allowed blank; raise ValidationError otherwise."""
         from ..errors import ValidationError
@@ -182,7 +179,6 @@ class DateField(ttk.Frame):
             if self._on_change is not None:
                 self._on_change(value)
 
-    # -- buttons
     def shift(self, days: int) -> str:
         try:
             base = self._parse() or self._today()
@@ -195,7 +191,7 @@ class DateField(ttk.Frame):
         return "break"
 
     def pick(self) -> None:
-        from .dialogs import DatePickerDialog  # imported here to avoid a circular import
+        from .dialogs import DatePickerDialog
 
         try:
             current = self._parse() or self._today()
@@ -214,7 +210,6 @@ class DateField(ttk.Frame):
         set_state((self.entry, self.prev_button, self.next_button, self.pick_button), enabled)
 
 
-# --- Tables ------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Column:
     key: str
@@ -278,7 +273,6 @@ class DataTable(ttk.Frame):
         self.columnconfigure(0, weight=1)
         self.tree.tag_configure("odd", background=C.surface_alt)
         action_text, command = empty_action if empty_action else (None, None)
-        # Tall tables get the full empty state with an icon; short ones only the text and button.
         self.empty = EmptyState(self, icon=empty_icon if height >= 7 else "", title=empty_title or "",
                                 text=empty_text, action_text=action_text, command=command, wrap=340)
         if not empty_title:
@@ -330,7 +324,6 @@ class DataTable(ttk.Frame):
         if self.tree.get_children():
             self.empty.place_forget()
         else:
-            # ``place`` puts the message on top of the empty table without disturbing the grid layout.
             self.empty.place(relx=0.5, rely=0.56, anchor="center")
             self.empty.lift()
 
@@ -381,7 +374,6 @@ class DataTable(ttk.Frame):
         return [[self.tree.set(iid, c.key) for c in self.columns] for iid in self.tree.get_children()]
 
 
-# --- Month calendar ---------------------------------------------------------------------------------
 def _draw_marker(canvas: tk.Canvas, kind: str, x: float, y: float, size: float, ring: str) -> None:
     """Exercise = circle, meals = square, weight/notes = diamond: shape *and* colour carry the meaning."""
     if kind == "exercise":
@@ -441,10 +433,9 @@ class MonthGrid(tk.Canvas):
         for key, days in (("<Left>", -1), ("<Right>", 1), ("<Up>", -7), ("<Down>", 7)):
             self.bind(key, lambda _e, d=days: self._move(d))
         self.bind("<Return>", lambda _e: self._activate_selected())
-        self.bind("<Prior>", lambda _e: self.change_month(-1))   # Page Up
-        self.bind("<Next>", lambda _e: self.change_month(1))     # Page Down
+        self.bind("<Prior>", lambda _e: self.change_month(-1))
+        self.bind("<Next>", lambda _e: self.change_month(1))
 
-    # -- navigation
     def show_month(self, year: int, month: int) -> None:
         self.year, self.month = year, month
         self.reload_markers()
@@ -479,10 +470,9 @@ class MonthGrid(tk.Canvas):
         if self.selected is not None and self._on_activate is not None:
             self._on_activate(self.selected)
 
-    # -- geometry
     def _days(self) -> list[date]:
         first = date(self.year, self.month, 1)
-        start = first - timedelta(days=first.weekday())   # Monday on or before the 1st
+        start = first - timedelta(days=first.weekday())
         return [start + timedelta(days=i) for i in range(42)]
 
     def _layout(self) -> tuple[float, float, float]:
@@ -499,7 +489,6 @@ class MonthGrid(tk.Canvas):
         row = min(int((y - header) // cell_h), 5)
         return self._days()[row * 7 + column]
 
-    # -- events
     def _on_click(self, event: tk.Event) -> None:
         self.focus_set()
         day = self._day_at(event.x, event.y)
@@ -519,7 +508,6 @@ class MonthGrid(tk.Canvas):
             self._hover = day
             self.redraw()
 
-    # -- drawing
     def redraw(self) -> None:
         self.delete("all")
         cell_w, cell_h, header = self._layout()
@@ -581,7 +569,6 @@ class MonthGrid(tk.Canvas):
         for kind in kinds:
             _draw_marker(self, kind, x, y, size, ring)
             x += step
-        # Calories burned go in the top-right corner, away from the markers, when the cell is wide enough.
         if totals.burned >= 1 and x1 - x0 > px(78):
             self.create_text(x1 - px(6), y0 + px(5), text=f"{totals.burned:,.0f} kcal", anchor="ne",
                              font=theme.FONT_SMALL, fill=C.text_on_primary if selected else C.text_muted)
@@ -603,7 +590,6 @@ def calendar_legend(parent: tk.Misc) -> ttk.Frame:
     return frame
 
 
-# --- Charts -----------------------------------------------------------------------------------------
 class ChartCanvas(ttk.Frame):
     """Shows a :class:`ChartData` with hover tooltips, or the same numbers as a table.
 
@@ -626,7 +612,6 @@ class ChartCanvas(ttk.Frame):
         self._crosshair = None
         self._hover_key: tuple[int, int] | None = None
 
-    # -- public API
     def set_chart(self, chart: ChartData) -> None:
         self._dispose()
         self.chart = chart
@@ -634,8 +619,6 @@ class ChartCanvas(ttk.Frame):
         self._canvas = FigureCanvasTkAgg(chart.figure, master=self)
         widget = self._canvas.get_tk_widget()
         widget.configure(highlightthickness=0, bd=0, bg=chart_palette.surface)
-        # On scaled displays matplotlib raises the figure DPI when the widget is first shown, without
-        # resizing the figure to the space it actually got; re-fit it to the widget after every map.
         widget.bind("<Map>", lambda _e: self.after_idle(self._fit_to_widget), add="+")
         self._tip = chart.axes.annotate(
             "", xy=(0, 0), xytext=(12, 12), textcoords="offset points", fontsize=8.5,
@@ -690,7 +673,6 @@ class ChartCanvas(ttk.Frame):
         if width > 1 and height > 1:
             self._canvas.resize(SimpleNamespace(width=width, height=height))
 
-    # -- internals
     def _show_mode(self) -> None:
         if self._canvas is None or self._table is None:
             return
@@ -751,7 +733,7 @@ class ChartCanvas(ttk.Frame):
                 return found
         return None
 
-    def _nearest_point(self, index: int, target: HoverTarget, event: object):  # type: ignore[no-untyped-def]
+    def _nearest_point(self, index: int, target: HoverTarget, event: object):
         artist = target.artist
         get_xydata = getattr(artist, "get_xydata", None)
         if get_xydata is None:
@@ -759,8 +741,8 @@ class ChartCanvas(ttk.Frame):
         points = get_xydata()
         if len(points) == 0:
             return None
-        display = self.chart.axes.transData.transform(points)  # type: ignore[union-attr]
-        distances = [abs(dx - event.x) for dx, _dy in display]  # type: ignore[attr-defined]
+        display = self.chart.axes.transData.transform(points)
+        distances = [abs(dx - event.x) for dx, _dy in display]
         best = min(range(len(distances)), key=distances.__getitem__)
         if distances[best] > 30:
             return None

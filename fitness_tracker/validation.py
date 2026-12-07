@@ -28,7 +28,6 @@ def _fmt_limit(value: float) -> str:
     return f"{value:,.0f}" if float(value).is_integer() else f"{value:,g}"
 
 
-# --- Parsing ------------------------------------------------------------------
 def parse_optional_float(text: object, field: str) -> float | None:
     """Parse a decimal number; an empty box gives ``None``."""
     raw = _clean(text)
@@ -96,7 +95,6 @@ def parse_date(text: object, field: str = "Date") -> date:
     return value
 
 
-# --- Rules --------------------------------------------------------------------
 def check_range(value: Number, field: str, low: float, high: float) -> Number:
     """Ensure ``low <= value <= high`` with a message that explains the problem."""
     if isinstance(value, float) and not math.isfinite(value):

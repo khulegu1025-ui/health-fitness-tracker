@@ -38,7 +38,6 @@ class ExercisesView(BaseView):
         self._rows: list[tuple[Exercise, int]] = []
         gap = space("md")
 
-        # Left: library table with a live filter
         list_card = Card(page, title="Library", icon="exercises")
         list_card.grid(row=0, column=0, sticky="nsew", padx=(0, gap // 2))
         assert list_card.actions is not None
@@ -61,7 +60,6 @@ class ExercisesView(BaseView):
         self.table.pack(fill="both", expand=True)
         self.table.bind_select(self._on_select)
 
-        # Right: the form
         self.form_card = Card(page, title="New exercise", icon="plus")
         self.form_card.grid(row=0, column=1, sticky="nsew", padx=(gap // 2, 0))
         form = self.form_card.body
@@ -127,7 +125,7 @@ class ExercisesView(BaseView):
 
         for var, field in ((self.met_var, self.met_field), (self.per_unit_var, self.per_unit_field),
                            (self.seconds_var, self.seconds_field), (self.minutes_km_var, self.minutes_km_field)):
-            watch_number(var, field.input)  # type: ignore[arg-type]
+            watch_number(var, field.input)
             field.watch(var)
         self.name_field.watch(self.name_var)
         self.tracking_var.trace_add("write", lambda *_: self._update_fields())
@@ -155,14 +153,13 @@ class ExercisesView(BaseView):
         self.delete_button.pack(side="right")
         self._new()
 
-    # -- table
     def refresh(self) -> None:
         with self.guarded():
             self._rows = self.service.list_exercises_with_usage()
             self._usage = {exercise.id: uses for exercise, uses in self._rows if exercise.id is not None}
             self._fill_table()
             if self._editing is not None and self._editing.id not in self._usage:
-                self._new()   # the exercise was deleted elsewhere
+                self._new()
 
     def _fill_table(self) -> None:
         text = self.filter_var.get().strip().casefold()
@@ -188,7 +185,6 @@ class ExercisesView(BaseView):
         with self.guarded():
             self._load(self.service.get_exercise(int(iid)))
 
-    # -- form
     def _tracking(self) -> TrackingType:
         try:
             return from_label(TrackingType, self.tracking_var.get())
@@ -274,8 +270,8 @@ class ExercisesView(BaseView):
             met_value=parse_optional_float(self.met_var.get(), "MET value") if basis is CalorieBasis.MET else None,
             calories_per_unit=(parse_optional_float(self.per_unit_var.get(), f"Calories per {tracking.unit}")
                                if basis is CalorieBasis.PER_UNIT else None),
-            seconds_per_rep=parse_optional_float(self.seconds_var.get(), "Seconds per rep"),  # type: ignore[arg-type]
-            minutes_per_km=parse_optional_float(self.minutes_km_var.get(), "Minutes per km"),  # type: ignore[arg-type]
+            seconds_per_rep=parse_optional_float(self.seconds_var.get(), "Seconds per rep"),
+            minutes_per_km=parse_optional_float(self.minutes_km_var.get(), "Minutes per km"),
             description=self.description_var.get(),
             id=self._editing.id if self._editing else None,
         )

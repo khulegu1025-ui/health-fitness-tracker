@@ -34,7 +34,6 @@ class CalendarView(BaseView):
         self._day: DaySummary | None = None
         gap = space("md")
 
-        # Left: the month
         month_card = Card(page, padding=(space("lg"), space("md"), space("lg"), space("lg")))
         month_card.grid(row=0, column=0, sticky="nsew", padx=(0, gap // 2))
         nav = ttk.Frame(month_card.body, style="Card.TFrame")
@@ -57,7 +56,6 @@ class CalendarView(BaseView):
         self.month_summary.pack(anchor="w", fill="x")
         auto_wrap(self.month_summary)
 
-        # Right: the selected day
         detail = Card(page, title="", icon="calendar", padding=(space("lg"), space("sm"), space("lg"), space("lg")))
         detail.grid(row=0, column=1, sticky="nsew", padx=(gap // 2, 0))
         self.detail_card = detail
@@ -96,7 +94,6 @@ class CalendarView(BaseView):
         self.meal_table.grid(row=5, column=0, sticky="nsew")
         body.rowconfigure(3, weight=1)
         body.rowconfigure(5, weight=1)
-        # Selecting a row in one table clears the other, so Edit and Delete act on one clear choice.
         self.exercise_table.bind_select(lambda iid: iid and self.meal_table.clear_selection())
         self.meal_table.bind_select(lambda iid: iid and self.exercise_table.clear_selection())
 
@@ -115,7 +112,6 @@ class CalendarView(BaseView):
         self.grid_view.select(today, notify=False)
         self.grid_view.show_month(today.year, today.month)
 
-    # -- section life cycle
     def on_show(self, **kwargs: object) -> None:
         target = kwargs.get("date")
         if isinstance(target, date):
@@ -133,7 +129,6 @@ class CalendarView(BaseView):
     def go_today(self) -> None:
         self.grid_view.select(self.service.today())
 
-    # -- month
     def _month_changed(self, year: int, month: int) -> None:
         self.month_label.configure(text=date(year, month, 1).strftime("%B %Y"))
         markers = self.grid_view.markers
@@ -147,7 +142,6 @@ class CalendarView(BaseView):
             text=f"This month: {active} active day{'s' if active != 1 else ''}  ·  {fmt_minutes(minutes)} of "
                  f"exercise  ·  {fmt_kcal(burned)} burned  ·  {meals} meal{'s' if meals != 1 else ''} logged")
 
-    # -- day details
     def _show_day(self, day: date) -> None:
         with self.guarded():
             summary = self.service.get_day(day)
@@ -178,7 +172,6 @@ class CalendarView(BaseView):
         self.data_changed()
         self.refresh()
 
-    # -- actions
     def _open_in_log(self, day: date | None) -> None:
         if day is None:
             return
@@ -216,7 +209,7 @@ class CalendarView(BaseView):
             what = f"the exercise entry “{name}” ({kcal} kcal burned)"
         else:
             tree = self.meal_table.tree
-            name, kcal = tree.set(meal_iid, "name"), tree.set(meal_iid, "kcal")  # type: ignore[arg-type]
+            name, kcal = tree.set(meal_iid, "name"), tree.set(meal_iid, "kcal")
             what = f"the meal “{name}” ({kcal} kcal)"
         if not self.confirm("Delete entry", f"Delete {what} from {fmt_date(day)}?\n\nThis cannot be undone."):
             return
@@ -224,7 +217,7 @@ class CalendarView(BaseView):
             if exercise_iid is not None:
                 self.service.delete_exercise_entry(int(exercise_iid))
             else:
-                self.service.delete_meal(int(meal_iid))  # type: ignore[arg-type]
+                self.service.delete_meal(int(meal_iid))
         if outcome:
             self._after_change(f"Deleted {name} from {fmt_date(day)}")
 

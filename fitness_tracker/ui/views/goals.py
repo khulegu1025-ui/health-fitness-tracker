@@ -42,7 +42,6 @@ class GoalsView(BaseView):
                                 icon="goals")
         self.active_card.grid(row=0, column=0, sticky="nsew", padx=(0, gap // 2))
 
-        # Goal form
         self.form_card = Card(page, title="Set a goal", icon="plus")
         self.form_card.grid(row=0, column=1, sticky="nsew", padx=(gap // 2, 0))
         form = self.form_card.body
@@ -60,7 +59,7 @@ class GoalsView(BaseView):
             p, self.type_var, [g.label for g in GoalType], width=26), required=True, sticky="ew",
             keys=("Goal", "Goal type")))
         self.type_field.grid(row=1, column=0, sticky="ew", pady=pad)
-        self.type_combo: ttk.Combobox = self.type_field.input  # type: ignore[assignment]
+        self.type_combo: ttk.Combobox = self.type_field.input
 
         def target_input(parent: tk.Misc) -> ttk.Frame:
             frame = ttk.Frame(parent, style="Card.TFrame")
@@ -68,7 +67,7 @@ class GoalsView(BaseView):
             entry.pack(side="left")
             self.unit_label = ttk.Label(frame, text="", style="CardMuted.TLabel")
             self.unit_label.pack(side="left", padx=(space("sm") - 2, 0))
-            frame.entry = entry  # type: ignore[attr-defined]
+            frame.entry = entry
             return frame
 
         self.target_field = add(FormField(form, "Target", target_input, required=True, keys=("Target",)))
@@ -79,7 +78,7 @@ class GoalsView(BaseView):
                                                   limit_to_today=False, label="Deadline"),
             hint="Optional, for weight goals. Example: 2027-03-01", keys=("Deadline",)))
         self.deadline_field_box.grid(row=3, column=0, sticky="ew", pady=pad)
-        self.deadline_field: DateField = self.deadline_field_box.input  # type: ignore[assignment]
+        self.deadline_field: DateField = self.deadline_field_box.input
         self.deadline_field_box.watch(self.deadline_field.var)
         self.notes_field = add(FormField(form, "Notes", lambda p: ttk.Entry(p, textvariable=self.notes_var),
                                          sticky="ew", hint="Optional. Example: ready for the 10 km run in March"))
@@ -96,7 +95,6 @@ class GoalsView(BaseView):
         self.type_var.trace_add("write", lambda *_: self._update_type())
         bind_submit([self.target_field.input, self.deadline_field, self.notes_field.input], self._save, self._new)
 
-        # History
         history = Card(page, title="All goals", subtitle="Past goals stay here until you delete them", icon="reports")
         history.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(space("lg"), 0))
         self.history_table = DataTable(history.body, [
@@ -119,7 +117,6 @@ class GoalsView(BaseView):
         page.rowconfigure(1, weight=1)
         self._update_type()
 
-    # -- data
     def refresh(self) -> None:
         with self.guarded():
             self._fill_active()
@@ -157,7 +154,6 @@ class GoalsView(BaseView):
                 side="left", padx=(space("sm") - 2, 0))
             ttk.Separator(body).pack(fill="x")
 
-    # -- form
     def _goal_type(self) -> GoalType:
         return from_label(GoalType, self.type_var.get())
 
@@ -208,7 +204,7 @@ class GoalsView(BaseView):
         self.fields.clear()
         self.form_card.set_title(f"Edit goal: {goal.goal_type.label}")
         self.type_var.set(goal.goal_type.label)
-        self.type_combo.configure(state="disabled")      # the type of an existing goal cannot change
+        self.type_combo.configure(state="disabled")
         self.target_var.set(f"{goal.target_value:g}")
         self.deadline_field.set(goal.end_date, notify=False)
         self.notes_var.set(goal.notes)
@@ -236,12 +232,11 @@ class GoalsView(BaseView):
             self.data_changed()
             self.refresh()
 
-    # -- history
     def _history_selected(self, iid: str | None) -> None:
         goal = self._goals.get(int(iid)) if iid else None
         self.toggle_button.configure(text="Pause" if goal is None or goal.is_active else "Restart")
 
-    def _on_history(self, action) -> None:  # type: ignore[no-untyped-def]
+    def _on_history(self, action) -> None:
         iid = self.history_table.selected()
         if iid is None:
             self.notify("Select a goal in the table first.", "info")

@@ -43,7 +43,6 @@ class PaletteTests(unittest.TestCase):
 
 class TokenTests(unittest.TestCase):
     def test_spacing_follows_the_grid(self):
-        # 4 px for hairline gaps, everything else on the 8 px grid (12 = 8 + 4 is the one half step).
         self.assertEqual(theme.SPACE, {"xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "xxl": 32})
 
     def test_minimum_window_size(self):

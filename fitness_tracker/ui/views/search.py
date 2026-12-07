@@ -43,7 +43,7 @@ class SearchView(BaseView):
             line1, "Name or notes contain", lambda p: ttk.Entry(p, textvariable=self.text_var, width=26),
             sticky="ew", hint="Example: run, salad or “felt good”", keys=("Search text",)))
         self.text_field.grid(row=0, column=0, sticky="new", padx=(0, space("lg")))
-        self.search_entry: ttk.Entry = self.text_field.input  # type: ignore[assignment]
+        self.search_entry: ttk.Entry = self.text_field.input
         self.search_entry.bind("<Return>", lambda _e: self.refresh())
         self.search_entry.bind("<Escape>", lambda _e: self._reset())
         self.start_form_field = self.fields.add(FormField(
@@ -51,13 +51,13 @@ class SearchView(BaseView):
                                                on_change=lambda _d: self._schedule()),
             hint="Optional", keys=("From date", "From")))
         self.start_form_field.grid(row=0, column=1, sticky="nw", padx=(0, space("lg")))
-        self.start_field: DateField = self.start_form_field.input  # type: ignore[assignment]
+        self.start_field: DateField = self.start_form_field.input
         self.end_form_field = self.fields.add(FormField(
             line1, "To", lambda p: DateField(p, today_getter=self.service.today, allow_blank=True, label="To date",
                                              on_change=lambda _d: self._schedule()),
             hint="Optional", keys=("To date", "To")))
         self.end_form_field.grid(row=0, column=2, sticky="nw")
-        self.end_field: DateField = self.end_form_field.input  # type: ignore[assignment]
+        self.end_field: DateField = self.end_form_field.input
         self.start_form_field.watch(self.start_field.var)
         self.end_form_field.watch(self.end_field.var)
         self.text_field.watch(self.text_var)
@@ -92,7 +92,6 @@ class SearchView(BaseView):
         self.count_title.pack(side="left")
         self.count_label = ttk.Label(head, text="", style="CardMuted.TLabel")
         self.count_label.pack(side="left", padx=(space("md"), 0))
-        # The footer is packed before the table so it stays visible however small the window is.
         footer = ttk.Frame(results.body, style="Card.TFrame")
         footer.pack(side="bottom", fill="x", pady=(space("md"), 0))
         button(footer, "Show day in Calendar", self._open_day, small=True,

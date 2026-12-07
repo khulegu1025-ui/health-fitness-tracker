@@ -6,7 +6,6 @@ from datetime import date, datetime
 from fitness_tracker.models import CalorieBasis, Exercise, TrackingType
 from fitness_tracker.services import TrackerService
 
-# A fixed "now" keeps every test deterministic: Saturday 5 December 2026, 15:00.
 NOW = datetime(2026, 12, 5, 15, 0)
 TODAY = NOW.date()
 

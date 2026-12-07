@@ -126,9 +126,9 @@ class ExerciseLoggingTests(unittest.TestCase):
 
     def test_very_large_numbers_are_rejected(self):
         with self.assertRaises(ValidationError):
-            self.service.log_exercise(TODAY, self.push_ups.id, sets=100, reps=10_000)  # 833 hours
+            self.service.log_exercise(TODAY, self.push_ups.id, sets=100, reps=10_000)
         with self.assertRaises(ValidationError):
-            self.service.log_exercise(TODAY, self.running.id, distance_km=900)        # 90 hours
+            self.service.log_exercise(TODAY, self.running.id, distance_km=900)
         with self.assertRaises(ValidationError):
             self.service.log_exercise(TODAY, self.plank.id, duration_min=10**9)
 
@@ -195,7 +195,6 @@ class MealTests(unittest.TestCase):
         self.service.log_meal(d("2026-12-02"), "Pasta", MealType.DINNER, 700)
         self.assertEqual(len(self.service.list_meals(meal_type=MealType.SNACK)), 2)
         self.assertEqual(len(self.service.list_meals(start=d("2026-12-02"))), 2)
-        # '%' is matched literally, not as a wildcard
         self.assertEqual([m.name for m in self.service.list_meals(text="100%")], ["100% juice"])
         self.assertEqual(len(self.service.list_meals(text="%")), 1)
 
@@ -273,8 +272,8 @@ class DayAndWeightTests(unittest.TestCase):
         self.assertEqual(self.service.current_streak(), 3)
 
     def test_weekly_minutes_groups_by_monday(self):
-        self.service.log_exercise(d("2026-11-29"), self.running.id, distance_km=5)   # Sunday
-        self.service.log_exercise(d("2026-11-30"), self.running.id, distance_km=5)   # Monday
+        self.service.log_exercise(d("2026-11-29"), self.running.id, distance_km=5)
+        self.service.log_exercise(d("2026-11-30"), self.running.id, distance_km=5)
         weeks = dict(self.service.weekly_minutes(d("2026-11-23"), TODAY))
         self.assertEqual(weeks[d("2026-11-23")], 30)
         self.assertEqual(weeks[d("2026-11-30")], 30)
@@ -358,7 +357,7 @@ class GoalTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             self.service.create_goal(GoalType.DAILY_BURN, 0)
         with self.assertRaises(ValidationError):
-            self.service.create_goal(GoalType.WEEKLY_MINUTES, 20_000)   # more minutes than a week has
+            self.service.create_goal(GoalType.WEEKLY_MINUTES, 20_000)
         with self.assertRaises(ValidationError):
             self.service.create_goal(GoalType.TARGET_WEIGHT, 70, end_date=TODAY - timedelta(days=1))
         with self.assertRaises(ValidationError):
@@ -372,7 +371,7 @@ class GoalTests(unittest.TestCase):
     def test_progress_statuses(self):
         self.service.create_goal(GoalType.DAILY_BURN, 300)
         self.service.create_goal(GoalType.DAILY_INTAKE, 2000)
-        self.service.log_exercise(TODAY, self.running.id, distance_km=5)   # about 343 kcal
+        self.service.log_exercise(TODAY, self.running.id, distance_km=5)
         self.service.log_meal(TODAY, "Big lunch", MealType.LUNCH, 2500)
         statuses = {p.goal.goal_type: p.status for p in self.service.goal_progress()}
         self.assertEqual(statuses[GoalType.DAILY_BURN], GoalStatus.ACHIEVED)

@@ -13,7 +13,7 @@ from fitness_tracker.analytics import (
 )
 from fitness_tracker.models import Goal, GoalStatus, GoalType
 
-TODAY = date(2026, 12, 5)  # a Saturday
+TODAY = date(2026, 12, 5)
 
 
 def context(**overrides) -> GoalContext:
@@ -72,7 +72,6 @@ class GoalEvaluationTests(unittest.TestCase):
 
     def test_weekly_minutes_uses_expected_progress(self):
         goal = Goal(GoalType.WEEKLY_MINUTES, 140, TODAY)
-        # day 3 of 7 -> 60 minutes expected
         self.assertEqual(evaluate_goal(goal, context(week_minutes=60, week_days_elapsed=3)).status,
                          GoalStatus.ON_TRACK)
         self.assertEqual(evaluate_goal(goal, context(week_minutes=30, week_days_elapsed=3)).status,
@@ -104,7 +103,6 @@ class GoalEvaluationTests(unittest.TestCase):
 
     def test_weight_goal_with_deadline(self):
         goal = Goal(GoalType.TARGET_WEIGHT, 70, date(2026, 11, 5), end_date=date(2027, 1, 4), baseline_value=80)
-        # 30 of 60 days elapsed -> 50 % expected
         self.assertEqual(evaluate_goal(goal, context(current_weight=74)).status, GoalStatus.ON_TRACK)
         self.assertEqual(evaluate_goal(goal, context(current_weight=78)).status, GoalStatus.BEHIND)
         late = context(today=date(2027, 1, 10), current_weight=71)
