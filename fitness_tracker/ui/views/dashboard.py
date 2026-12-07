@@ -34,7 +34,6 @@ class DashboardView(BaseView):
         page.columnconfigure(1, weight=1, uniform="half")
         gap = space("md")
 
-        # Row 1: the four numbers that matter most today, each with its goal
         cards = ttk.Frame(page)
         cards.grid(row=0, column=0, columnspan=2, sticky="ew")
         specs = (
@@ -55,7 +54,6 @@ class DashboardView(BaseView):
         self.summary_line = ttk.Label(page, text="", style="Muted.TLabel")
         self.summary_line.grid(row=1, column=0, columnspan=2, sticky="w", pady=(space("sm"), 0))
 
-        # Row 2: recent activity and goals
         self.recent_card = Card(page, title="Recent activity", subtitle="Your last three workouts", icon="log")
         self.recent_card.grid(row=2, column=0, sticky="nsew", padx=(0, gap // 2), pady=(space("lg"), 0))
         assert self.recent_card.actions is not None
@@ -66,7 +64,6 @@ class DashboardView(BaseView):
         ], height=3, empty_title="No activities yet",
             empty_text="Log your first workout and it appears here.",
             empty_action=("Log an activity", self.quick_log), on_activate=self._edit_exercise)
-        # Only three rows: the table keeps its natural height instead of stretching to the goals card.
         self.recent_table.pack(fill="x", anchor="n")
 
         self.goals_card = Card(page, title="Goals", subtitle="Progress right now", icon="goals")
@@ -74,7 +71,6 @@ class DashboardView(BaseView):
         assert self.goals_card.actions is not None
         button(self.goals_card.actions, "Manage goals", lambda: self.app.show_view("goals"), small=True).pack()
 
-        # Row 3: last 7 days
         chart_card = Card(page, title="Calories burned, last 7 days", subtitle="Hover over a bar to see the day",
                           icon="charts")
         chart_card.grid(row=3, column=0, columnspan=2, sticky="nsew", pady=(space("lg"), 0))
@@ -84,7 +80,6 @@ class DashboardView(BaseView):
         self.chart.pack(fill="both", expand=True)
         page.rowconfigure(3, weight=1, minsize=space("xxl") * 7)
 
-    # -- actions
     def quick_log(self) -> None:
         self.app.show_view("log", date=self.service.today(), focus="exercise")
 
@@ -125,14 +120,12 @@ class DashboardView(BaseView):
                   else f"default body weight {fmt_number(service.default_weight(), 1)} kg")
         self.summary_line.configure(text=f"Exercise streak: {_plural(streak, 'day')} in a row  ·  {weight}")
 
-        # Recent activity
         recent = service.recent_exercise_entries(3)
         self.recent_table.set_rows(
             (str(e.id), (fmt_short_date(e.log_date), e.exercise_name, e.amount_text, f"{e.calories_burned:,.0f}"))
             for e in recent
         )
 
-        # Goals
         for child in self.goals_card.body.winfo_children():
             child.destroy()
         if progress:
@@ -144,7 +137,6 @@ class DashboardView(BaseView):
                        action_text="Set a goal", command=lambda: self.app.show_view("goals")).pack(
                 expand=True, pady=space("sm"))
 
-        # Chart
         days = service.day_totals(today - timedelta(days=6), today)
         if any(d.burned > 0 for d in days):
             burn_goal = burn.goal.target_value if burn else None

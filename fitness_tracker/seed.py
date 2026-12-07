@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any
 from .errors import DataIntegrityError
 from .models import CalorieBasis, Exercise, GoalType, MealType, TrackingType
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from .services import TrackerService
 
 _REPS, _DIST, _DUR = TrackingType.REPS, TrackingType.DISTANCE, TrackingType.DURATION
@@ -44,7 +44,6 @@ STARTER_EXERCISES: tuple[Exercise, ...] = (
     Exercise("Swimming", _DUR, _MET, met_value=5.8, description="Freestyle, light to moderate effort."),
 )
 
-# (name, kcal, protein g, carbs g, fat g)
 DEMO_MEALS: dict[MealType, tuple[tuple[str, int, float, float, float], ...]] = {
     MealType.BREAKFAST: (
         ("Oatmeal with banana", 350, 10, 62, 6),
@@ -74,7 +73,6 @@ DEMO_MEALS: dict[MealType, tuple[tuple[str, int, float, float, float], ...]] = {
 
 WorkoutPlan = tuple[str, int, Callable[[random.Random], dict[str, Any]]]
 
-# (exercise name, relative frequency, amount generator)
 DEMO_WORKOUTS: tuple[WorkoutPlan, ...] = (
     ("Running", 5, lambda r: {"distance_km": round(r.uniform(3, 8), 1)}),
     ("Walking", 4, lambda r: {"distance_km": round(r.uniform(2, 6), 1)}),
@@ -156,7 +154,7 @@ def seed_demo_data(service: "TrackerService", *, days: int = 56, seed: int = 7) 
                                  protein_g=protein, carbs_g=carbs, fat_g=fat)
                 meals += 1
 
-            if rng.random() < 0.72:  # roughly two rest days a week
+            if rng.random() < 0.72:
                 for _ in range(1 if rng.random() < 0.65 else 2):
                     exercise_name = rng.choices(names, weights=weights)[0]
                     note = rng.choice(DEMO_NOTES) if rng.random() < 0.2 else ""

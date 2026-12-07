@@ -12,7 +12,6 @@ JACKS = Exercise("Jumping jacks", TrackingType.REPS, CalorieBasis.PER_UNIT, calo
 
 class MetFormulaTests(unittest.TestCase):
     def test_met_formula(self):
-        # calories = MET x kg x hours  ->  8 x 70 x 1 = 560
         self.assertAlmostEqual(met_calories(8.0, 70.0, 60.0), 560.0)
         self.assertAlmostEqual(met_calories(8.0, 70.0, 30.0), 280.0)
 
@@ -29,7 +28,7 @@ class MetricsTests(unittest.TestCase):
 
     def test_10_push_ups_x_4_sets(self):
         metrics = compute_metrics(PUSH_UPS, weight_kg=70.0, sets=4, reps=10)
-        self.assertEqual(metrics.minutes, 2.0)  # 40 reps x 3 s
+        self.assertEqual(metrics.minutes, 2.0)
         self.assertAlmostEqual(metrics.calories, 8.9)
 
     def test_plank_for_3_minutes(self):
@@ -45,8 +44,8 @@ class MetricsTests(unittest.TestCase):
 
     def test_calories_per_unit_uses_total_reps(self):
         metrics = compute_metrics(JACKS, weight_kg=70.0, sets=3, reps=50)
-        self.assertAlmostEqual(metrics.calories, 30.0)   # 150 reps x 0.2 kcal
-        self.assertAlmostEqual(metrics.minutes, 2.5)     # 150 reps x 1 s
+        self.assertAlmostEqual(metrics.calories, 30.0)
+        self.assertAlmostEqual(metrics.minutes, 2.5)
 
     def test_heavier_person_burns_more_with_met(self):
         light = compute_metrics(RUNNING, weight_kg=55.0, distance_km=5)

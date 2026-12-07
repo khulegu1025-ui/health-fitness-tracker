@@ -17,7 +17,7 @@ from .errors import ExportError
 from .formatting import fmt_date, fmt_kcal, fmt_minutes, fmt_number, fmt_signed_kcal
 from .models import DailyTotals, ExerciseStat, Goal, GoalType
 
-if TYPE_CHECKING:  # pragma: no cover - imported for type hints only
+if TYPE_CHECKING:
     from .services import TrackerService
 
 
@@ -39,7 +39,7 @@ def period_bounds(kind: ReportKind, reference: date) -> tuple[date, date]:
 class GoalAchievement:
     goal: str
     target: str
-    result: str      # Achieved / Partly achieved / Not achieved / In progress / No data
+    result: str
     detail: str
 
 
@@ -51,14 +51,13 @@ class PeriodReport:
     start: date
     end: date
     generated_at: datetime
-    complete: bool                       # False while the period is still running
-    days: list[DailyTotals]              # every elapsed day of the period (zero-filled)
+    complete: bool
+    days: list[DailyTotals]
     exercise_stats: list[ExerciseStat]
     weight_start: float | None
     weight_end: float | None
     goals: list[GoalAchievement] = field(default_factory=list)
 
-    # --- totals ------------------------------------------------------------------
     @property
     def elapsed_days(self) -> int:
         return len(self.days)
@@ -95,7 +94,6 @@ class PeriodReport:
     def logged_days(self) -> int:
         return sum(1 for d in self.days if d.has_records)
 
-    # --- averages (per elapsed day) ---------------------------------------------
     def _per_day(self, total: float) -> float:
         return total / self.elapsed_days if self.elapsed_days else 0.0
 
@@ -115,7 +113,6 @@ class PeriodReport:
     def avg_minutes(self) -> float:
         return self._per_day(self.total_minutes)
 
-    # --- highlights ---------------------------------------------------------------
     @property
     def best_day(self) -> DailyTotals | None:
         """Day with the most calories burned (ties: more minutes, then earlier)."""
@@ -139,7 +136,6 @@ class PeriodReport:
         return f"{self.kind.label} summary: {self.start:%d %b %Y} - {self.end:%d %b %Y}"
 
 
-# --- Building -------------------------------------------------------------------------
 def build_report(service: "TrackerService", kind: ReportKind, reference: date) -> PeriodReport:
     """Collect every number of the report for the period containing *reference*."""
     start, end = period_bounds(kind, reference)
@@ -207,7 +203,7 @@ def goal_achievements(
             result = "Achieved" if within == len(meal_days) else ("Partly achieved" if within else "Not achieved")
             detail = f"Within the limit on {within} of {len(meal_days)} days with meals logged"
 
-        else:  # target weight
+        else:
             if latest_weight is None:
                 results.append(GoalAchievement(label, target_text, "No data", "No body weight logged yet."))
                 continue
@@ -225,7 +221,6 @@ def goal_achievements(
     return results
 
 
-# --- Plain-text rendering ---------------------------------------------------------------
 _WIDTH = 72
 
 
@@ -333,7 +328,6 @@ def render_text(report: PeriodReport) -> str:
     return "\n".join(lines)
 
 
-# --- Export ----------------------------------------------------------------------------------
 def export_text(report: PeriodReport, path: str | Path) -> Path:
     target = Path(path)
     try:

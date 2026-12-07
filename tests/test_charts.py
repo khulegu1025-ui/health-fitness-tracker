@@ -6,15 +6,15 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")  # headless backend for tests / CI
+matplotlib.use("Agg")
 
-from matplotlib.backends.backend_agg import FigureCanvasAgg  # noqa: E402
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 
-from fitness_tracker import charts  # noqa: E402
-from fitness_tracker.errors import ExportError  # noqa: E402
-from fitness_tracker.seed import seed_demo_data  # noqa: E402
+from fitness_tracker import charts
+from fitness_tracker.errors import ExportError
+from fitness_tracker.seed import seed_demo_data
 
-from .helpers import TODAY, make_service  # noqa: E402
+from .helpers import TODAY, make_service
 
 
 class ChartTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class ChartTests(unittest.TestCase):
         cls.service.close()
 
     def render(self, chart: charts.ChartData) -> None:
-        FigureCanvasAgg(chart.figure).draw()  # raises if anything is wrong
+        FigureCanvasAgg(chart.figure).draw()
 
     def test_all_four_charts_with_data(self):
         built = [

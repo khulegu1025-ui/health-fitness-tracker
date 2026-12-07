@@ -31,7 +31,6 @@ from .theme import C, SIZE, px, space
 Command = Callable[[], object]
 
 
-# --- Small helpers --------------------------------------------------------------------------------
 def auto_wrap(label: tk.Misc, *, minimum: int = 160, margin: int = 2) -> None:
     """Re-wrap a label's text to the width it is given, so long text wraps instead of being clipped.
 
@@ -65,7 +64,6 @@ def button(parent: tk.Misc, text: str, command: Command | None = None, *, kind: 
     return widget
 
 
-# --- Tooltips -------------------------------------------------------------------------------------
 class Tooltip:
     """A small hint that appears when the pointer rests on a widget (and on keyboard focus for icons)."""
 
@@ -74,7 +72,7 @@ class Tooltip:
         self.text = text
         self._after: str | None = None
         self._window: tk.Toplevel | None = None
-        widget._tooltip = self  # type: ignore[attr-defined]  # lets tests check that every icon has one
+        widget._tooltip = self
         widget.bind("<Enter>", self._schedule, add="+")
         widget.bind("<Leave>", self.hide, add="+")
         widget.bind("<ButtonPress>", self.hide, add="+")
@@ -153,7 +151,6 @@ class InfoTip(Icon):
         Tooltip(self, text, on_focus=True)
 
 
-# --- Containers -----------------------------------------------------------------------------------
 class Card(tk.Frame):
     """A surface panel with a thin border and an optional title row. Children go into ``card.body``."""
 
@@ -222,7 +219,6 @@ class ScrollableFrame(ttk.Frame):
 
     def _on_yscroll(self, first: str, last: str) -> None:
         self.vbar.set(first, last)
-        # The vertical scrollbar is only shown when there is something to scroll.
         if float(first) <= 0.0 and float(last) >= 1.0:
             self.vbar.grid_remove()
         else:
@@ -269,7 +265,7 @@ def _install_wheel_dispatch(root: tk.Misc) -> None:
     """Route mouse-wheel events to the ScrollableFrame under the pointer (installed once per window)."""
     if getattr(root, "_wheel_dispatch_installed", False):
         return
-    root._wheel_dispatch_installed = True  # type: ignore[attr-defined]
+    root._wheel_dispatch_installed = True
 
     def dispatch(event: tk.Event) -> None:
         widget = event.widget
@@ -288,7 +284,7 @@ def _install_wheel_dispatch(root: tk.Misc) -> None:
             widget = widget.master
 
     root.bind_all("<MouseWheel>", dispatch, add="+")
-    root.bind_all("<Button-4>", dispatch, add="+")   # Linux / X11
+    root.bind_all("<Button-4>", dispatch, add="+")
     root.bind_all("<Button-5>", dispatch, add="+")
 
 
@@ -322,7 +318,6 @@ class PageHeader(ttk.Frame):
         self.purpose_label.configure(text=text)
 
 
-# --- Values ---------------------------------------------------------------------------------------
 class StatCard(Card):
     """A headline number: label (with icon), large value, caption and an optional goal progress bar."""
 
@@ -395,7 +390,6 @@ class GoalProgressRow(ttk.Frame):
         auto_wrap(detail)
 
 
-# --- Feedback -------------------------------------------------------------------------------------
 _KIND_ICONS = {"success": "check", "error": "error", "info": "info"}
 
 
@@ -556,7 +550,6 @@ class FormBanner(tk.Frame):
         return str(self.label.cget("text")) if self.winfo_manager() else ""
 
 
-# --- Form fields ----------------------------------------------------------------------------------
 _INPUT_STYLES = ((ttk.Combobox, "TCombobox"), (ttk.Spinbox, "TSpinbox"), (ttk.Entry, "TEntry"))
 
 
@@ -603,8 +596,6 @@ class FormField(ttk.Frame):
         self._wrap = px(wrap) if wrap is not None else None
         self.message.configure(wraplength=self._wrap or px(200))
         if self._wrap is None:
-            # Hints and errors wrap to the width the field is given, so they are never clipped and the form
-            # never jumps sideways when an error appears.
             self.bind("<Configure>", self._fit_message, add="+")
         if not hint:
             message_row.grid_remove()

@@ -74,15 +74,11 @@ E = TypeVar("E", bound=Enum)
 
 DEFAULT_WEIGHT_SETTING = "default_weight_kg"
 WELCOME_SHOWN_SETTING = "welcome_shown"
-# The welcome screen sets this when the user finishes or skips it (same key as before, so a
-# database that already showed the old welcome message does not show the new one again).
 ONBOARDING_DONE_SETTING = WELCOME_SHOWN_SETTING
 THEME_SETTING = "theme_mode"
 LAST_VIEW_SETTING = "last_view"
 LAST_EXERCISE_SETTING = "last_exercise_id"
 THEME_MODES = ("light", "dark")
-# Interface preferences stored in app_settings. Only these keys can be written through
-# ``set_preference``, so a typo can never create stray rows.
 PREFERENCE_KEYS = (THEME_SETTING, LAST_VIEW_SETTING, LAST_EXERCISE_SETTING)
 MAX_PREFERENCE_LENGTH = 60
 
@@ -146,7 +142,6 @@ class TrackerService:
             raise
         return service
 
-    # ------------------------------------------------------------------ basics
     @property
     def db_path(self) -> str:
         return self.db.path
@@ -169,7 +164,6 @@ class TrackerService:
     def has_log_data(self) -> bool:
         return self._days.count() > 0
 
-    # ------------------------------------------------------------------ interface preferences
     def get_preference(self, key: str, default: str | None = None) -> str | None:
         """A stored interface preference (theme, last screen, last exercise), or *default*."""
         return self._settings.get(key, default)
@@ -214,7 +208,6 @@ class TrackerService:
     def backup_database(self, destination: str | Path) -> Path:
         return self.db.backup_to(destination)
 
-    # ------------------------------------------------------------------ body weight
     def default_weight(self) -> float:
         """Body weight used for calorie maths before any weight has been logged."""
         raw = self._settings.get(DEFAULT_WEIGHT_SETTING)
@@ -268,7 +261,6 @@ class TrackerService:
     def weight_series(self, start: date, end: date) -> list[tuple[date, float]]:
         return self._days.weight_series(start, end)
 
-    # ------------------------------------------------------------------ exercise library
     def list_exercises(self) -> list[Exercise]:
         return self._exercises.list_all()
 
@@ -355,7 +347,6 @@ class TrackerService:
             )
         self._exercises.delete(exercise_id)
 
-    # ------------------------------------------------------------------ exercise entries
     def _prepare_exercise(
         self,
         log_date: date,
@@ -527,7 +518,6 @@ class TrackerService:
                     changed += 1
         return changed
 
-    # ------------------------------------------------------------------ meals
     def _prepare_meal(
         self,
         log_date: date,
@@ -632,7 +622,6 @@ class TrackerService:
         """Latest entry of each distinct meal name, to auto-fill the meal form."""
         return self._meals.latest_by_name()
 
-    # ------------------------------------------------------------------ days
     def get_day(self, log_date: date) -> DaySummary:
         details = self._days.get_details(log_date)
         return DaySummary(
@@ -662,8 +651,7 @@ class TrackerService:
             if day_id is None:
                 raise NotFoundError(f"There are no records on {log_date.isoformat()}.")
             counts = self._days.entry_counts(day_id)
-            self._days.delete(day_id)  # entries are removed by ON DELETE CASCADE
-            # The day's weight may have been used for later entries.
+            self._days.delete(day_id)
             self.recalculate_entries(from_date=log_date)
         return counts
 
@@ -699,7 +687,6 @@ class TrackerService:
         dates = self._days.workout_dates(today - timedelta(days=400), today)
         return analytics.exercise_streak(dates, today)
 
-    # ------------------------------------------------------------------ search
     def search(
         self,
         *,
@@ -740,7 +727,6 @@ class TrackerService:
             include_meals=include_meals,
         )
 
-    # ------------------------------------------------------------------ goals
     def list_goals(self, *, active_only: bool = False) -> list[Goal]:
         return self._goals.list_goals(active_only)
 

@@ -1,7 +1,4 @@
 #!/usr/bin/env sh
-# Health & Fitness Tracker - one-command start for macOS and Linux.
-# First run: creates a virtual environment in .venv and installs the requirements.
-# Extra arguments are passed on, e.g.  sh run.sh --db data/demo.db --seed
 set -e
 cd "$(dirname "$0")"
 

@@ -10,7 +10,6 @@ from .config import ACTIVE_DAY_END_HOUR, ACTIVE_DAY_START_HOUR, WEIGHT_MAINTAIN_
 from .models import Goal, GoalProgress, GoalStatus, GoalType
 
 
-# --- Date helpers -----------------------------------------------------------------
 def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
     return max(low, min(high, value))
 
@@ -63,17 +62,16 @@ def exercise_streak(workout_dates: Iterable[date], today: date) -> int:
     return streak
 
 
-# --- Goal evaluation ----------------------------------------------------------------
 @dataclass(frozen=True)
 class GoalContext:
     """The numbers needed to evaluate every goal type at one moment."""
 
     today: date
-    day_fraction: float          # share of the active day already elapsed (0..1)
+    day_fraction: float
     burned_today: float
     consumed_today: float
-    week_minutes: float          # minutes exercised since Monday
-    week_days_elapsed: int       # 1 (Monday) .. 7 (Sunday)
+    week_minutes: float
+    week_days_elapsed: int
     current_weight: float | None
 
 
@@ -138,7 +136,7 @@ def _target_weight(goal: Goal, ctx: GoalContext) -> GoalProgress:
     baseline = goal.baseline_value if goal.baseline_value is not None else current
     total_change = baseline - target
 
-    if abs(total_change) < 1e-9:  # a "maintain my weight" goal
+    if abs(total_change) < 1e-9:
         difference = abs(current - target)
         within = difference <= WEIGHT_MAINTAIN_TOLERANCE_KG
         return GoalProgress(
@@ -149,7 +147,7 @@ def _target_weight(goal: Goal, ctx: GoalContext) -> GoalProgress:
             f"{current:.1f} kg now - keeping within {WEIGHT_MAINTAIN_TOLERANCE_KG:g} kg of {target:.1f} kg",
         )
 
-    progress = (baseline - current) / total_change     # may be negative or above 1
+    progress = (baseline - current) / total_change
     fraction = clamp(progress)
     losing = total_change > 0
     reached = current <= target if losing else current >= target

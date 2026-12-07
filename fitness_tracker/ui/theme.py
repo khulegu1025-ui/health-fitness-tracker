@@ -24,13 +24,11 @@ from .. import charts
 from ..models import GoalStatus
 
 
-# --- Colour palettes ------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Palette:
     """All colours of one theme. Names describe the role, not the colour."""
 
     name: str
-    # Sidebar (dark in both themes)
     sidebar_bg: str
     sidebar_hover: str
     sidebar_active: str
@@ -38,20 +36,17 @@ class Palette:
     sidebar_text_active: str
     sidebar_muted: str
     sidebar_accent: str
-    # Surfaces
     app_bg: str
     surface: str
     surface_alt: str
     surface_sunken: str
     border: str
-    border_strong: str      # outlines of inputs and buttons: at least 3:1 against the card (WCAG 1.4.11)
-    focus: str              # keyboard focus ring: at least 3:1 against inputs and cards
-    # Text
+    border_strong: str
+    focus: str
     text: str
     text_muted: str
     text_disabled: str
     text_on_primary: str
-    # Primary action / accent
     primary: str
     primary_hover: str
     primary_pressed: str
@@ -59,7 +54,6 @@ class Palette:
     accent_text: str
     accent_soft: str
     accent_soft_text: str
-    # Semantic colours: a strong fill, readable text and a soft background tint each
     success: str
     success_text: str
     success_soft: str
@@ -73,14 +67,11 @@ class Palette:
     danger_soft: str
     neutral_soft: str
     neutral_text: str
-    # Inputs
     input_bg: str
     input_disabled: str
     invalid_bg: str
-    # Toast notifications
     toast_bg: str
     toast_text: str
-    # Charts and calendar markers
     series_1: str
     series_2: str
     neutral_mark: str
@@ -203,7 +194,6 @@ def contrast_ratio(foreground: str, background: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-# --- Spacing, radii and sizes (logical pixels at 96 DPI; pass through px()) ----------------------
 SPACE = {"xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "xxl": 32}
 RADIUS = {"sm": 4, "md": 8, "lg": 12, "pill": 999}
 SIZE = {
@@ -224,7 +214,6 @@ SIZE = {
 TOAST_MS = 3500
 TOOLTIP_DELAY_MS = 450
 
-# Screen scaling: fonts are given in points and scale automatically; pixel sizes go through px().
 SCALE = 1.0
 
 
@@ -238,20 +227,18 @@ def space(name: str) -> int:
     return px(SPACE[name])
 
 
-# --- Fonts ------------------------------------------------------------------------------------
-FONT_DISPLAY = "AppDisplay"        # page titles
-FONT_H2 = "AppH2"                  # card and dialog titles
+FONT_DISPLAY = "AppDisplay"
+FONT_H2 = "AppH2"
 FONT_BODY = "AppBody"
 FONT_BODY_BOLD = "AppBodyBold"
-FONT_SMALL = "AppSmall"            # hints, captions, table headings
+FONT_SMALL = "AppSmall"
 FONT_SMALL_BOLD = "AppSmallBold"
-FONT_STAT = "AppStat"              # big numbers on cards
-FONT_PREVIEW = "AppPreview"        # live calorie estimate
+FONT_STAT = "AppStat"
+FONT_PREVIEW = "AppPreview"
 FONT_MONO = "AppMono"
 FONT_BRAND = "AppBrand"
 FONT_BUTTON = "AppButton"
 
-# Type scale in points: caption 9 · body 10 · card title 12 · preview 14 · stat 18 · page title 20
 TYPE_SCALE = {
     FONT_DISPLAY: ("display", 20, "normal"),
     FONT_H2: ("display", 12, "normal"),
@@ -278,7 +265,6 @@ def _create_fonts(root: tk.Misc) -> dict[str, tkfont.Font]:
     available = {name.lower() for name in tkfont.families(root)}
     body = _pick_family(available, ("Segoe UI", "SF Pro Text", "Helvetica Neue", "Ubuntu", "Cantarell",
                                     "DejaVu Sans")) or tkfont.nametofont("TkDefaultFont", root=root).actual("family")
-    # Segoe UI Semibold is the display face on Windows; elsewhere the body font in bold is used.
     semibold = _pick_family(available, ("Segoe UI Semibold", "SF Pro Display Semibold"))
     mono = _pick_family(available, ("Consolas", "Cascadia Mono", "Menlo", "DejaVu Sans Mono", "Courier New")) \
         or tkfont.nametofont("TkFixedFont", root=root).actual("family")
@@ -292,10 +278,9 @@ def _create_fonts(root: tk.Misc) -> dict[str, tkfont.Font]:
             family, weight = body, "normal"
         try:
             fonts[name] = tkfont.Font(root, name=name, family=family, size=size, weight=weight)
-        except tk.TclError:  # already created for this interpreter
+        except tk.TclError:
             fonts[name] = tkfont.Font(root, name=name, exists=True)
             fonts[name].configure(family=family, size=size, weight=weight)
-    # Classic Tk widgets (menus, message boxes on Linux, Text) use the body font too.
     for named in ("TkDefaultFont", "TkTextFont", "TkMenuFont"):
         try:
             tkfont.nametofont(named, root=root).configure(family=body, size=10)
@@ -304,7 +289,6 @@ def _create_fonts(root: tk.Misc) -> dict[str, tkfont.Font]:
     return fonts
 
 
-# --- ttk styles -------------------------------------------------------------------------------
 def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
     """Activate a palette, create the named fonts and (re)configure every ttk style."""
     global SCALE
@@ -312,9 +296,8 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
     p = C.palette
     SCALE = max(1.0, root.winfo_fpixels("1i") / 96.0)
     if not hasattr(root, "_app_fonts"):
-        # Keep references: a tkinter Font object deletes its named font when garbage collected.
-        root._app_fonts = _create_fonts(root)  # type: ignore[attr-defined]
-    body = root._app_fonts[FONT_BODY]  # type: ignore[attr-defined]
+        root._app_fonts = _create_fonts(root)
+    body = root._app_fonts[FONT_BODY]
     row_height = body.metrics("linespace") + px(14)
     charts.set_palette(charts.ChartPalette(
         series_1=p.series_1, series_2=p.series_2, surface=p.chart_surface, grid=p.chart_grid,
@@ -340,7 +323,6 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
     )
     style.map(".", foreground=[("disabled", p.text_disabled)])
 
-    # Frames and labels
     style.configure("TFrame", background=p.app_bg)
     style.configure("Card.TFrame", background=p.surface)
     style.configure("Sunken.TFrame", background=p.surface_sunken)
@@ -367,10 +349,7 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
                     font=FONT_SMALL_BOLD)
     style.configure("StatusInfo.TLabel", background=p.surface_sunken, foreground=p.text, font=FONT_SMALL)
 
-    # Buttons: secondary (default), primary, danger, ghost, plus small and icon sizes
     pad_x, pad_y = px(SPACE["lg"]), px(6)
-    # clam draws the 1-pixel outline (bordercolor) only for a raised relief; light and dark colours equal the
-    # background, so the button still looks flat.
     style.configure("TButton", padding=(pad_x, pad_y), font=FONT_BUTTON, background=p.surface, foreground=p.text,
                     bordercolor=p.border_strong, lightcolor=p.surface, darkcolor=p.surface, relief="raised",
                     focusthickness=1, focuscolor=p.focus)
@@ -390,8 +369,6 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
               darkcolor=[("disabled", disabled), ("pressed", pressed), ("active", hover)],
               bordercolor=[("disabled", disabled), ("focus", p.text), ("pressed", pressed), ("active", hover)],
               foreground=[("disabled", p.text_on_primary)])
-    # Danger: red text and outline on the card colour, filling with a red tint on hover and press. Deleting is
-    # always confirmed, so the button itself does not need to shout.
     style.configure("Danger.TButton", background=p.surface, foreground=p.danger_text, bordercolor=p.danger_text,
                     lightcolor=p.surface, darkcolor=p.surface)
     style.map("Danger.TButton",
@@ -424,7 +401,6 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
                                                   "foreground")})
     style.configure("Icon.TButton", padding=(px(6), px(3)), font=FONT_BODY)
 
-    # Inputs: a strong border that turns blue on focus and red when invalid
     field_pad = (px(SPACE["sm"]), px(5))
     for widget in ("TEntry", "TCombobox", "TSpinbox"):
         style.configure(widget, fieldbackground=p.input_bg, foreground=p.text, bordercolor=p.border_strong,
@@ -450,7 +426,6 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
         style.configure(f"Card.{widget}", background=p.surface)
         style.map(f"Card.{widget}", background=[("active", p.surface)])
 
-    # Tables: taller rows, zebra stripes (set per row), a quiet header and a soft selection
     style.configure("Treeview", background=p.surface, fieldbackground=p.surface, foreground=p.text,
                     rowheight=row_height, bordercolor=p.border, borderwidth=0, lightcolor=p.surface,
                     darkcolor=p.surface)
@@ -460,25 +435,21 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
                     lightcolor=p.surface_sunken, darkcolor=p.border)
     style.map("Treeview.Heading", background=[("active", p.border)], foreground=[("active", p.text)])
 
-    # Tabs (Help window)
     style.configure("TNotebook", background=p.surface, bordercolor=p.border, tabmargins=(0, 0, 0, 0))
     style.configure("TNotebook.Tab", background=p.surface_sunken, foreground=p.text_muted, font=FONT_BODY_BOLD,
                     padding=(px(SPACE["lg"]), px(SPACE["sm"])), bordercolor=p.border, lightcolor=p.surface_sunken)
-    # clam gives the selected tab smaller padding by default; keep every tab the same size.
     tab_pad = (px(SPACE["lg"]), px(SPACE["sm"]))
     style.map("TNotebook.Tab", background=[("selected", p.surface), ("active", p.surface_alt)],
               foreground=[("selected", p.accent_text), ("active", p.text)],
               lightcolor=[("selected", p.surface)], padding=[("selected", tab_pad)],
               expand=[("selected", (0, 0, 0, 0))])
 
-    # Progress bars: one style per goal status
     thickness = px(SIZE["progress_thickness"])
     for name, colour in (("Good", p.success), ("Track", p.primary), ("Warn", p.warning), ("Muted", p.muted_bar),
                          ("Danger", p.danger)):
         style.configure(f"{name}.Horizontal.TProgressbar", background=colour, troughcolor=p.trough,
                         bordercolor=p.trough, lightcolor=colour, darkcolor=colour, thickness=thickness)
 
-    # Thin, flat scrollbars
     for orient in ("Vertical", "Horizontal"):
         style.configure(f"{orient}.TScrollbar", background=p.border_strong, troughcolor=p.surface_alt,
                         bordercolor=p.surface_alt, arrowcolor=p.text_muted, lightcolor=p.border_strong,
@@ -489,7 +460,6 @@ def apply_theme(root: tk.Tk, mode: str = "light") -> Palette:
     return p
 
 
-# --- Status badges ------------------------------------------------------------------------------
 STATUS_ICONS = {GoalStatus.ACHIEVED: "✓", GoalStatus.ON_TRACK: "●", GoalStatus.BEHIND: "▲", GoalStatus.NO_DATA: "○"}
 
 STATUS_BAR_STYLES: dict[GoalStatus, str] = {

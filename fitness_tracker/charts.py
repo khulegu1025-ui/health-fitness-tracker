@@ -34,13 +34,12 @@ from .errors import ExportError
 from .formatting import fmt_minutes
 from .models import DailyTotals
 
-# --- Palette ------------------------------------------------------------------------
 @dataclass(frozen=True)
 class ChartPalette:
     """Colours of the charts. The UI switches it with :func:`set_palette` for the dark theme."""
 
-    series_1: str = "#257de0"        # blue: single-series charts, "calories consumed"
-    series_2: str = "#f47230"        # orange: "calories burned" when compared with consumed
+    series_1: str = "#257de0"
+    series_2: str = "#f47230"
     surface: str = "#ffffff"
     grid: str = "#e7e7e7"
     baseline: str = "#c2c2c2"
@@ -115,7 +114,6 @@ class ChartData:
     table_rows: list[list[str]] = field(default_factory=list)
 
 
-# --- Shared helpers -------------------------------------------------------------------
 def _new_figure(size: tuple[float, float]) -> tuple[Figure, Axes]:
     figure = Figure(figsize=size, dpi=100, facecolor=_palette.surface, layout="constrained")
     axes = figure.add_subplot(111)
@@ -151,7 +149,6 @@ def _empty(axes: Axes, message: str) -> None:
 def _goal_line(axes: Axes, value: float, label: str) -> None:
     """A thin reference line with a direct label (the goal is a threshold, not data)."""
     axes.axhline(value, color=_palette.text_primary, linewidth=1.2, linestyle=(0, (5, 3)), alpha=0.7, zorder=3)
-    # Placed in the right margin, outside the plot, so it can never collide with bars or points.
     axes.annotate(label.replace(" ", "\n", 1), xy=(1, value), xycoords=("axes fraction", "data"),
                   xytext=(6, 0), textcoords="offset points", ha="left", va="center", fontsize=8.5,
                   color=_palette.text_primary, annotation_clip=False)
@@ -160,7 +157,6 @@ def _goal_line(axes: Axes, value: float, label: str) -> None:
 def _format_date_axis(axes: Axes) -> None:
     locator = mdates.AutoDateLocator(minticks=3, maxticks=8)
     axes.xaxis.set_major_locator(locator)
-    # The subtitle already states the exact date range, so the corner offset text is not needed.
     axes.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator, show_offset=False))
 
 
@@ -174,7 +170,6 @@ def _headroom(axes: Axes, values: Sequence[float], goal: float | None) -> None:
     axes.set_ylim(0, top * 1.15)
 
 
-# --- Chart builders -----------------------------------------------------------------
 def calories_burned_chart(
     days: Sequence[DailyTotals], daily_goal: float | None = None, *, size: tuple[float, float] = (8.0, 4.2),
     compact: bool = False,

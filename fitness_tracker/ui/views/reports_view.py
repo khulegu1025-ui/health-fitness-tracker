@@ -80,7 +80,6 @@ class ReportsView(BaseView):
         text_card.body.rowconfigure(0, weight=1)
         text_card.body.columnconfigure(0, weight=1)
 
-    # -- period navigation
     @property
     def kind(self) -> ReportKind:
         return ReportKind(self.kind_var.get())
@@ -96,7 +95,6 @@ class ReportsView(BaseView):
         self.reference = self.service.today()
         self.refresh()
 
-    # -- content
     def refresh(self) -> None:
         with self.guarded():
             today = self.service.today()

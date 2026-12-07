@@ -36,7 +36,6 @@ def _to_date(value: str) -> date:
     return date.fromisoformat(value)
 
 
-# --- Row mappers ----------------------------------------------------------------
 def _row_to_exercise(row: sqlite3.Row) -> Exercise:
     return Exercise(
         id=row["id"],
@@ -109,7 +108,6 @@ def _row_to_totals(row: sqlite3.Row) -> DailyTotals:
     )
 
 
-# --- Settings ---------------------------------------------------------------------
 class SettingsRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -128,7 +126,6 @@ class SettingsRepository:
         )
 
 
-# --- Exercise library -------------------------------------------------------------
 class ExerciseRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -236,7 +233,6 @@ class ExerciseRepository:
         )
 
 
-# --- Daily logs (one row per day) ---------------------------------------------------
 class DailyLogRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -366,7 +362,6 @@ class DailyLogRepository:
         return cursor.rowcount > 0
 
 
-# --- Exercise entries ---------------------------------------------------------------
 class ExerciseEntryRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -538,7 +533,6 @@ class ExerciseEntryRepository:
         return [ExerciseStat(r["name"], int(r["sessions"]), float(r["minutes"]), float(r["calories"])) for r in rows]
 
 
-# --- Meal entries ---------------------------------------------------------------------
 class MealRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -674,7 +668,6 @@ class MealRepository:
         return cursor.rowcount > 0
 
 
-# --- Goals ------------------------------------------------------------------------------
 class GoalRepository:
     def __init__(self, db: Database) -> None:
         self._db = db
@@ -750,7 +743,6 @@ class GoalRepository:
         return cursor.rowcount > 0
 
 
-# --- Search -------------------------------------------------------------------------------
 class SearchRepository:
     def __init__(self, db: Database) -> None:
         self._db = db

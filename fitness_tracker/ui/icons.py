@@ -81,7 +81,7 @@ def _log(p: _Pen) -> None:
     p.line(7.5, 12, 16.5, 12)
 
 
-def _exercises(p: _Pen) -> None:   # dumbbell
+def _exercises(p: _Pen) -> None:
     p.line(7, 12, 17, 12)
     p.rect(4, 7.5, 7, 16.5)
     p.rect(17, 7.5, 20, 16.5)
@@ -89,7 +89,7 @@ def _exercises(p: _Pen) -> None:   # dumbbell
     p.line(22, 10, 22, 14)
 
 
-def _meals(p: _Pen) -> None:       # bowl with steam
+def _meals(p: _Pen) -> None:
     p.arc(3, 3, 21, 21, 180, 180)
     p.line(3, 12, 21, 12)
     p.line(9, 20.6, 15, 20.6)
@@ -102,20 +102,20 @@ def _search(p: _Pen) -> None:
     p.line(14.5, 14.5, 20.5, 20.5)
 
 
-def _goals(p: _Pen) -> None:       # target
+def _goals(p: _Pen) -> None:
     p.oval(3, 3, 21, 21)
     p.oval(7.5, 7.5, 16.5, 16.5)
     p.dot(12, 12, 1.8)
 
 
-def _charts(p: _Pen) -> None:      # bar chart
+def _charts(p: _Pen) -> None:
     p.line(3.5, 20.5, 20.5, 20.5)
     p.line(6.5, 20.5, 6.5, 13)
     p.line(11.5, 20.5, 11.5, 6)
     p.line(16.5, 20.5, 16.5, 10)
 
 
-def _reports(p: _Pen) -> None:     # document with lines
+def _reports(p: _Pen) -> None:
     p.line(5, 3, 15, 3, 19, 7, 19, 21, 5, 21, 5, 3)
     p.line(15, 3, 15, 7, 19, 7)
     p.line(8.5, 11.5, 15.5, 11.5)
@@ -123,7 +123,7 @@ def _reports(p: _Pen) -> None:     # document with lines
     p.line(8.5, 18, 12.5, 18)
 
 
-def _settings(p: _Pen) -> None:    # sliders
+def _settings(p: _Pen) -> None:
     p.line(4, 7, 20, 7)
     p.line(4, 12, 20, 12)
     p.line(4, 17, 20, 17)
@@ -155,7 +155,7 @@ def _error(p: _Pen) -> None:
     p.line(15, 9, 9, 15)
 
 
-def _pulse(p: _Pen) -> None:       # brand mark: heart-rate line
+def _pulse(p: _Pen) -> None:
     p.line(2, 13, 7, 13, 9.5, 6, 13.5, 19, 16, 11, 17.5, 13, 22, 13)
 
 

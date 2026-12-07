@@ -14,7 +14,6 @@ SCHEMA_VERSION = 1
 
 Params = Union[Sequence[Any], Mapping[str, Any]]
 
-# Maps raw SQLite constraint messages to text a user understands.
 _INTEGRITY_MESSAGES: tuple[tuple[str, str], ...] = (
     ("UNIQUE constraint failed: exercises.name", "An exercise with this name already exists."),
     ("UNIQUE constraint failed: goals.goal_type", "Only one active goal of each type is allowed."),
@@ -58,7 +57,6 @@ class Database:
             raise DatabaseError(f"Cannot open the database file:\n{self.path}\n\n{exc}") from exc
         self._tx_depth = 0
 
-    # --- Schema -----------------------------------------------------------------
     def initialize(self) -> bool:
         """Create missing tables and indexes. Returns ``True`` for a brand-new database."""
         try:
@@ -79,7 +77,6 @@ class Database:
             ) from exc
         return version == 0
 
-    # --- Transactions -------------------------------------------------------------
     @contextmanager
     def transaction(self) -> Iterator[sqlite3.Connection]:
         """Run the enclosed statements atomically (all succeed or none do)."""
@@ -113,7 +110,6 @@ class Database:
     def in_transaction(self) -> bool:
         return self._tx_depth > 0
 
-    # --- Statement helpers ------------------------------------------------------
     def execute(self, sql: str, params: Params = ()) -> sqlite3.Cursor:
         """Execute one parameterised statement, translating SQLite errors."""
         try:
@@ -133,7 +129,6 @@ class Database:
         row = self.query_one(sql, params)
         return default if row is None or row[0] is None else row[0]
 
-    # --- Maintenance --------------------------------------------------------------
     def backup_to(self, destination: str | Path) -> Path:
         """Copy the whole database to *destination* using SQLite's online backup."""
         target_path = Path(destination)

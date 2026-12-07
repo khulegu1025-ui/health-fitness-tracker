@@ -46,12 +46,12 @@ class MealsView(BaseView):
             bar, "From", lambda p: DateField(p, today_getter=today, allow_blank=True, label="From date",
                                              on_change=lambda _d: self._schedule()),
             hint="Example: 2026-11-01", keys=("From date", "From")))
-        self.start_field: DateField = self.start_form_field.input  # type: ignore[assignment]
+        self.start_field: DateField = self.start_form_field.input
         self.end_form_field = self.filter_fields.add(FormField(
             bar, "To", lambda p: DateField(p, today_getter=today, allow_blank=True, label="To date",
                                            on_change=lambda _d: self._schedule()),
             hint="Blank = up to today", keys=("To date", "To")))
-        self.end_field: DateField = self.end_form_field.input  # type: ignore[assignment]
+        self.end_field: DateField = self.end_form_field.input
         self.type_var = tk.StringVar(value=ALL_TYPES)
         type_field = FormField(bar, "Meal type", lambda p: readonly_combobox(
             p, self.type_var, [ALL_TYPES, *(m.label for m in MealType)], width=11), hint="")
@@ -136,7 +136,7 @@ class MealsView(BaseView):
             text=f"{count} meal{'s' if count != 1 else ''} on {days} day{'s' if days != 1 else ''}  ·  "
                  f"{fmt_kcal(total)} in total  ·  {fmt_kcal(average)} per meal on average")
 
-    def _with_selection(self, action) -> None:  # type: ignore[no-untyped-def]
+    def _with_selection(self, action) -> None:
         iid = self.table.selected()
         if iid is None:
             self.notify("Select a meal in the table first.", "info")
@@ -180,4 +180,3 @@ class MealsView(BaseView):
             write_csv(path, [headers, *rows])
         if outcome:
             self.notify(f"Exported {len(self._meals)} meals to {path}")
-

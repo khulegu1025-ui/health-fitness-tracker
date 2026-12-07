@@ -1,10 +1,4 @@
 @echo off
-rem ---------------------------------------------------------------------------
-rem  Health & Fitness Tracker - one-click start for Windows.
-rem  First run: creates a virtual environment in .venv and installs the
-rem  requirements. Later runs start the app straight away.
-rem  Extra arguments are passed on, e.g.  run.bat --db data\demo.db --seed
-rem ---------------------------------------------------------------------------
 setlocal
 cd /d "%~dp0"
 

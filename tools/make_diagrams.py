@@ -11,9 +11,9 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch, Polygon, Rectangle
 
 OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
@@ -131,7 +131,6 @@ class Stack:
         return y
 
 
-# --------------------------------------------------------------------------- architecture
 def architecture() -> None:
     fig, ax = canvas(6.5, 5.45)
 
@@ -172,7 +171,6 @@ def architecture() -> None:
     route(ax, service.bottom(), repos.top())
     route(ax, repos.right(), database.left())
 
-    # SQLite file as a cylinder
     cx, cy, cw, ch, e = 5.78, 0.78, 0.92, 0.86, 0.2
     ax.add_patch(Ellipse((cx, cy - ch / 2 + e / 2), cw, e, fc=DB_FILL, ec=LINE, lw=1.0))
     ax.add_patch(Rectangle((cx - cw / 2, cy - ch / 2 + e / 2), cw, ch - e, fc=DB_FILL, ec="none"))
@@ -188,7 +186,6 @@ def architecture() -> None:
     save(fig, "architecture")
 
 
-# --------------------------------------------------------------------------- ER diagram
 ROW = 0.19
 HEADER = 0.27
 
@@ -266,7 +263,6 @@ def er_diagram() -> None:
     ])
     settings = entity(ax, xs[1], 2.6, w, "app_settings", [("PK", "key", "TEXT"), ("", "value", "TEXT")])
 
-    # exercises.id 1 --< exercise_entries.exercise_id (RESTRICT)
     y1, y2 = row_y(exercises, 0), row_y(entries, 2)
     xm = (exercises["x1"] + entries["x0"]) / 2
     route(ax, (exercises["x1"], y1), (xm, y1), (xm, y2), (entries["x0"], y2), head=False, color=ORANGE)
@@ -274,7 +270,6 @@ def er_diagram() -> None:
     crow_foot(ax, (entries["x0"], y2), (1, 0), ORANGE)
     ax.text(xm, 5.62, "RESTRICT", fontsize=6.5, color=ORANGE, ha="center", va="center", fontweight="bold")
 
-    # daily_logs.id 1 --< exercise_entries.daily_log_id (CASCADE)
     y1, y2 = row_y(days, 0), row_y(entries, 1)
     xm = (entries["x1"] + days["x0"]) / 2
     route(ax, (days["x0"], y1), (xm, y1), (xm, y2), (entries["x1"], y2), head=False, color=ACCENT)
@@ -282,7 +277,6 @@ def er_diagram() -> None:
     crow_foot(ax, (entries["x1"], y2), (-1, 0), ACCENT)
     ax.text(xm, 5.62, "CASCADE", fontsize=6.5, color=ACCENT, ha="center", va="center", fontweight="bold")
 
-    # daily_logs 1 --< meal_entries (CASCADE)
     xm = days["x0"] + w / 2
     route(ax, (xm, days["bottom"]), (xm, meals["top"]), head=False, color=ACCENT)
     one_bar(ax, (xm, days["bottom"]), (0, 1), ACCENT)
@@ -295,7 +289,6 @@ def er_diagram() -> None:
     ax.text(xs[1], settings["bottom"] - 0.15, "Key/value profile settings,\ne.g. the default body weight", fontsize=7,
             color=MUTED, va="top", linespacing=1.3)
 
-    # legend
     lx, ly = xs[1], 1.25
     ax.text(lx, ly, "Legend", fontsize=7.5, fontweight="bold", color=TEXT, va="center")
     ax.text(lx, ly - 0.22, "PK", fontsize=6.5, fontweight="bold", color=ACCENT, va="center")
@@ -313,7 +306,6 @@ def er_diagram() -> None:
     save(fig, "er_diagram")
 
 
-# --------------------------------------------------------------------------- wireframe
 def marker(ax, x, y, number):
     ax.add_patch(Circle((x, y), 0.11, fc=ORANGE, ec=WHITE, lw=1.2, zorder=10))
     ax.text(x, y - 0.005, str(number), ha="center", va="center", fontsize=7, color=WHITE, fontweight="bold",
@@ -330,7 +322,6 @@ def wireframe() -> None:
     fig, ax = canvas(6.5, 4.15)
     x0, x1, y0, y1 = 0.08, 4.62, 0.08, 4.07
     ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc=PANEL, ec=BORDER, lw=1.0))
-    # sidebar: icon + label + shortcut, active item with an accent strip
     sx1 = 1.22
     ax.add_patch(Rectangle((x0, y0 + 0.24), sx1 - x0, y1 - y0 - 0.24, fc=NAVY, ec="none", zorder=2))
     ax.add_patch(Circle((0.24, 3.83), 0.06, fc="none", ec="#7db4f5", lw=1.2, zorder=3))
@@ -351,12 +342,10 @@ def wireframe() -> None:
     ax.text(0.17, 0.98, "Help  (F1)", color="#c9d1db", fontsize=6, va="center", zorder=4)
     ax.text(0.17, 0.62, "Today\n1,198 kcal eaten · 533 burned", color="#c9d1db", fontsize=5.3, va="center", zorder=3,
             linespacing=1.3)
-    # status bar
     ax.add_patch(Rectangle((x0, y0), x1 - x0, 0.24, fc="#eef1f5", ec="none", zorder=2))
     ax.text(0.18, y0 + 0.12, "Ready", color=MUTED, fontsize=6, va="center", zorder=3)
     ax.text(x1 - 0.1, y0 + 0.12, "Database: fitness_tracker.db", color=MUTED, fontsize=6, va="center", ha="right",
             zorder=3)
-    # page header: icon tile, title, purpose line, secondary + primary action
     cx0, cx1 = 1.36, x1 - 0.14
     ax.add_patch(FancyBboxPatch((cx0, 3.62), 0.3, 0.3, boxstyle="round,pad=0,rounding_size=0.04", fc=ACCENT_LIGHT,
                                 ec="none", zorder=3))
@@ -377,7 +366,6 @@ def wireframe() -> None:
         if title:
             ax.text(x + 0.1, y_top - 0.14, title, fontsize=6.3, fontweight="bold", color=TEXT, va="center", zorder=4)
 
-    # four stat cards with goal progress
     cw = (cx1 - cx0 - 0.3) / 4
     for i, (title, value, fill) in enumerate((("Calories burned", "533 kcal", 1.0), ("Calories eaten", "1,198 kcal", 0.54),
                                               ("Net calories", "+665 kcal", 0.0), ("Exercise minutes", "45 min", 0.95))):
@@ -388,7 +376,6 @@ def wireframe() -> None:
         bar(ax, x + 0.08, 2.9, cw - 0.16, h=0.05, color="#e7eaee")
         if fill:
             bar(ax, x + 0.08, 2.9, (cw - 0.16) * fill, h=0.05, color="#0aac23" if i == 0 else ACCENT)
-    # two cards: a table and a goal list
     half = (cx1 - cx0 - 0.1) / 2
     card(cx0, 2.67, half, 1.5, "Recent activity")
     tx0, tx1 = cx0 + 0.08, cx0 + half - 0.08
@@ -405,17 +392,14 @@ def wireframe() -> None:
         bar(ax, cx0 + half + 0.2, y, 0.6, color="#cfd6de")
         bar(ax, cx0 + half + 0.2, y - 0.12, half - 0.2, h=0.05, color="#e7eaee")
         bar(ax, cx0 + half + 0.2, y - 0.12, (half - 0.2) * (0.9 - r * 0.25), h=0.05, color=ACCENT)
-    # chart card below
     card(cx0, 1.07, cx1 - cx0, 0.72, "Calories burned, last 7 days")
     for k, height in enumerate((0.2, 0.32, 0.12, 0.38, 0.26, 0.3, 0.4)):
         ax.add_patch(Rectangle((cx0 + 0.35 + k * 0.38, 0.42), 0.16, height, fc="#257de0", ec="none", zorder=4))
-    # toast in the bottom-right corner
     ax.add_patch(FancyBboxPatch((cx1 - 1.5, 0.38), 1.5, 0.24, boxstyle="round,pad=0,rounding_size=0.03", fc=NAVY,
                                 ec="none", zorder=7))
     ax.add_patch(Rectangle((cx1 - 1.5, 0.38), 0.04, 0.24, fc="#0aac23", ec="none", zorder=8))
     ax.text(cx1 - 1.4, 0.5, "✓ Saved Running: 5.00 km, 355 kcal", fontsize=5.3, color=WHITE, va="center", zorder=8)
 
-    # numbered markers on the wireframe
     marker(ax, sx1, y1 - 0.02, 1)
     marker(ax, cx0 + 0.15, 3.95, 2)
     marker(ax, cx1 - 0.02, 3.95, 3)
@@ -442,7 +426,6 @@ def wireframe() -> None:
     save(fig, "wireframe")
 
 
-# --------------------------------------------------------------------------- flowcharts
 def flow_log_exercise() -> None:
     fig, ax = canvas(6.5, 9.5)
     cx = 3.35
