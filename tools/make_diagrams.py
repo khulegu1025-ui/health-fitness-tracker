@@ -167,7 +167,7 @@ def architecture() -> None:
     route(ax, service.right(), pure.left())
 
     repos = Node(ax, 2.2, 0.78, 2.4, 0.78, "Repositories\n(repositories.py)\nparameterised SQL only", size=8)
-    database = Node(ax, 4.35, 0.78, 1.45, 0.78, "Database\n(db.py)\ntransactions", size=8)
+    database = Node(ax, 4.35, 0.78, 1.45, 0.78, "Database\n(db_sqlserver.py)\ntransactions", size=8)
     route(ax, service.bottom(), repos.top())
     route(ax, repos.right(), database.left())
 
@@ -177,7 +177,7 @@ def architecture() -> None:
     ax.add_line(Line2D([cx - cw / 2] * 2, [cy - ch / 2 + e / 2, cy + ch / 2 - e / 2], color=LINE, lw=1.0))
     ax.add_line(Line2D([cx + cw / 2] * 2, [cy - ch / 2 + e / 2, cy + ch / 2 - e / 2], color=LINE, lw=1.0))
     ax.add_patch(Ellipse((cx, cy + ch / 2 - e / 2), cw, e, fc=DB_FILL, ec=LINE, lw=1.0))
-    ax.text(cx, cy - 0.08, "SQLite file\ndata/*.db", ha="center", va="center", fontsize=7.5, color=TEXT,
+    ax.text(cx, cy - 0.08, "SQL Server\n(SQLite\nfallback)", ha="center", va="center", fontsize=7, color=TEXT,
             linespacing=1.25)
     route(ax, database.right(), (cx - cw / 2, cy))
 
@@ -238,30 +238,30 @@ def er_diagram() -> None:
     w, gap = 1.84, 0.39
     xs = (0.1, 0.1 + w + gap, 0.1 + 2 * (w + gap))
     exercises = entity(ax, xs[0], 5.45, w, "exercises", [
-        ("PK", "id", "INTEGER"), ("UK", "name", "TEXT"), ("", "tracking_type", "TEXT"),
-        ("", "calorie_basis", "TEXT"), ("", "met_value", "REAL"), ("", "calories_per_unit", "REAL"),
-        ("", "seconds_per_rep", "REAL"), ("", "minutes_per_km", "REAL"), ("", "description", "TEXT"),
+        ("PK", "id", "INT"), ("UK", "name", "NVARCHAR"), ("", "tracking_type", "NVARCHAR"),
+        ("", "calorie_basis", "NVARCHAR"), ("", "met_value", "FLOAT"), ("", "calories_per_unit", "FLOAT"),
+        ("", "seconds_per_rep", "FLOAT"), ("", "minutes_per_km", "FLOAT"), ("", "description", "NVARCHAR"),
     ])
     entries = entity(ax, xs[1], 5.45, w, "exercise_entries", [
-        ("PK", "id", "INTEGER"), ("FK", "daily_log_id", "INTEGER"), ("FK", "exercise_id", "INTEGER"),
-        ("", "sets", "INTEGER"), ("", "reps", "INTEGER"), ("", "distance_km", "REAL"),
-        ("", "duration_min", "REAL"), ("", "duration_estimated", "INTEGER"), ("", "calories_burned", "REAL"),
-        ("", "weight_kg_used", "REAL"), ("", "notes", "TEXT"),
+        ("PK", "id", "INT"), ("FK", "daily_log_id", "INT"), ("FK", "exercise_id", "INT"),
+        ("", "sets", "INT"), ("", "reps", "INT"), ("", "distance_km", "FLOAT"),
+        ("", "duration_min", "FLOAT"), ("", "duration_estimated", "BIT"), ("", "calories_burned", "FLOAT"),
+        ("", "weight_kg_used", "FLOAT"), ("", "notes", "NVARCHAR"),
     ])
     days = entity(ax, xs[2], 5.45, w, "daily_logs", [
-        ("PK", "id", "INTEGER"), ("UK", "log_date", "TEXT"), ("", "weight_kg", "REAL"), ("", "notes", "TEXT"),
+        ("PK", "id", "INT"), ("UK", "log_date", "DATE"), ("", "weight_kg", "FLOAT"), ("", "notes", "NVARCHAR"),
     ])
     meals = entity(ax, xs[2], 3.85, w, "meal_entries", [
-        ("PK", "id", "INTEGER"), ("FK", "daily_log_id", "INTEGER"), ("", "name", "TEXT"),
-        ("", "meal_type", "TEXT"), ("", "calories", "REAL"), ("", "protein_g", "REAL"),
-        ("", "carbs_g", "REAL"), ("", "fat_g", "REAL"), ("", "notes", "TEXT"),
+        ("PK", "id", "INT"), ("FK", "daily_log_id", "INT"), ("", "name", "NVARCHAR"),
+        ("", "meal_type", "NVARCHAR"), ("", "calories", "FLOAT"), ("", "protein_g", "FLOAT"),
+        ("", "carbs_g", "FLOAT"), ("", "fat_g", "FLOAT"), ("", "notes", "NVARCHAR"),
     ])
     goals = entity(ax, xs[0], 2.85, w, "goals", [
-        ("PK", "id", "INTEGER"), ("", "goal_type", "TEXT"), ("", "target_value", "REAL"),
-        ("", "baseline_value", "REAL"), ("", "start_date", "TEXT"), ("", "end_date", "TEXT"),
-        ("", "is_active", "INTEGER"), ("", "notes", "TEXT"),
+        ("PK", "id", "INT"), ("", "goal_type", "NVARCHAR"), ("", "target_value", "FLOAT"),
+        ("", "baseline_value", "FLOAT"), ("", "start_date", "DATE"), ("", "end_date", "DATE"),
+        ("", "is_active", "BIT"), ("", "notes", "NVARCHAR"),
     ])
-    settings = entity(ax, xs[1], 2.6, w, "app_settings", [("PK", "key", "TEXT"), ("", "value", "TEXT")])
+    settings = entity(ax, xs[1], 2.6, w, "app_settings", [("PK", "key", "NVARCHAR"), ("", "value", "NVARCHAR")])
 
     y1, y2 = row_y(exercises, 0), row_y(entries, 2)
     xm = (exercises["x1"] + entries["x0"]) / 2
@@ -284,7 +284,7 @@ def er_diagram() -> None:
     ax.text(xm + 0.1, (days["bottom"] + meals["top"]) / 2, "CASCADE", fontsize=6.5, color=ACCENT,
             va="center", fontweight="bold")
 
-    ax.text(0.1, goals["bottom"] - 0.15, "One active goal per goal_type\n(partial unique index)", fontsize=7,
+    ax.text(0.1, goals["bottom"] - 0.15, "One active goal per goal_type\n(filtered unique index)", fontsize=7,
             color=MUTED, va="top", linespacing=1.3)
     ax.text(xs[1], settings["bottom"] - 0.15, "Key/value profile settings,\ne.g. the default body weight", fontsize=7,
             color=MUTED, va="top", linespacing=1.3)
@@ -344,7 +344,7 @@ def wireframe() -> None:
             linespacing=1.3)
     ax.add_patch(Rectangle((x0, y0), x1 - x0, 0.24, fc="#eef1f5", ec="none", zorder=2))
     ax.text(0.18, y0 + 0.12, "Ready", color=MUTED, fontsize=6, va="center", zorder=3)
-    ax.text(x1 - 0.1, y0 + 0.12, "Database: fitness_tracker.db", color=MUTED, fontsize=6, va="center", ha="right",
+    ax.text(x1 - 0.1, y0 + 0.12, "Database: HealthFitnessTracker (SQL Server)", color=MUTED, fontsize=6, va="center", ha="right",
             zorder=3)
     cx0, cx1 = 1.36, x1 - 0.14
     ax.add_patch(FancyBboxPatch((cx0, 3.62), 0.3, 0.3, boxstyle="round,pad=0,rounding_size=0.04", fc=ACCENT_LIGHT,
@@ -415,7 +415,7 @@ def wireframe() -> None:
         ("Stat cards", "value, caption and goal\nprogress bar"),
         ("Cards", "related controls grouped under\na titled card on the 8 px grid"),
         ("Toast", "non-blocking feedback that\ndisappears after 3.5 s"),
-        ("Status bar", "last message left,\ndatabase file right"),
+        ("Status bar", "last message left,\ndatabase in use right"),
     ]
     ly = 3.95
     for i, (title, text) in enumerate(notes, start=1):
@@ -439,7 +439,7 @@ def flow_log_exercise() -> None:
     n9 = Node(ax, cx, s.next(0.7), 1.8, 0.7, "Duration\nentered?", kind="decision")
     n10 = Node(ax, cx, s.next(0.5), 2.7, 0.5, "Calories = MET × kg × hours\nor kcal per unit × units")
     n11 = Node(ax, cx, s.next(0.66), 3.3, 0.66,
-               "One transaction: BEGIN IMMEDIATE\n→ get or create the day → INSERT the entry\n→ COMMIT (ROLLBACK on error)",
+               "One transaction: BEGIN TRANSACTION\n→ get or create the day → INSERT the entry\n→ COMMIT (ROLLBACK on error)",
                kind="db")
     n12 = Node(ax, cx, s.next(0.5), 2.7, 0.5, "Toast confirms; tables, totals and\nsidebar refresh; the form clears")
     n13 = Node(ax, cx, s.next(0.36), 1.3, 0.36, "Done", kind="terminal")
@@ -507,10 +507,10 @@ def flow_startup() -> None:
     cx, rx = 2.45, 5.25
     s = Stack(8.4, gap=0.24)
     n1 = Node(ax, cx, s.next(0.36), 2.0, 0.36, "python main.py", kind="terminal")
-    n2 = Node(ax, cx, s.next(0.36), 2.6, 0.36, "Parse --db, --seed and --version")
+    n2 = Node(ax, cx, s.next(0.36), 2.6, 0.36, "Parse the options and database.ini")
     n3 = Node(ax, cx, s.next(0.5), 2.6, 0.5, "Set up the rotating log file;\nenable high-DPI on Windows")
     n4 = Node(ax, cx, s.next(0.7), 1.9, 0.7, "matplotlib\ninstalled?", kind="decision")
-    n5 = Node(ax, cx, s.next(0.5), 3.0, 0.5, "Open the SQLite file, run schema.sql,\ncheck PRAGMA user_version", kind="db")
+    n5 = Node(ax, cx, s.next(0.5), 3.0, 0.5, "Connect to SQL Server (SQLite if it is\nunavailable); create missing tables", kind="db")
     n6 = Node(ax, cx, s.next(0.7), 1.9, 0.7, "Brand-new\ndatabase?", kind="decision")
     n7 = Node(ax, cx, s.next(0.74), 2.2, 0.74, "--seed given and\nno logs yet?", kind="decision")
     n8 = Node(ax, cx, s.next(0.5), 3.0, 0.5, "Create the App window in the saved theme;\nreopen the last section")
