@@ -70,9 +70,16 @@ class ConstraintTests(unittest.TestCase):
             )
 
     def test_invalid_dates_are_rejected_by_the_database(self):
-        for bad in ("2026-02-30", "garbage", "2026-1-1"):
-            with self.subTest(bad=bad), self.assertRaises(DataIntegrityError):
-                self.db.execute("INSERT INTO daily_logs (log_date) VALUES (?)", (bad,))
+        inserts = (
+            "INSERT INTO daily_logs (log_date) VALUES (?)",
+            "INSERT INTO goals (goal_type, target_value, is_active, start_date) VALUES ('daily_burn', 300, 0, ?)",
+            "INSERT INTO goals (goal_type, target_value, is_active, start_date, end_date) "
+            "VALUES ('daily_burn', 300, 0, '2025-01-01', ?)",
+        )
+        for bad in ("2026-02-30", "2025-02-29", "2026-04-31", "garbage", "2026-1-1"):
+            for sql in inserts:
+                with self.subTest(bad=bad, sql=sql), self.assertRaises(DataIntegrityError):
+                    self.db.execute(sql, (bad,))
 
     def test_unknown_meal_type_is_rejected(self):
         with self.assertRaises(DataIntegrityError):

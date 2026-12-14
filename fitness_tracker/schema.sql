@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS exercises (
 
 CREATE TABLE IF NOT EXISTS daily_logs (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
-    log_date   TEXT NOT NULL UNIQUE CHECK (date(log_date) IS log_date),
+    log_date   TEXT NOT NULL UNIQUE CHECK (date(log_date, '+0 days') IS log_date),
     weight_kg  REAL CHECK (weight_kg IS NULL OR (weight_kg >= 20 AND weight_kg <= 500)),
     notes      TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
@@ -65,8 +65,8 @@ CREATE TABLE IF NOT EXISTS goals (
                    CHECK (goal_type IN ('daily_burn', 'weekly_minutes', 'target_weight', 'daily_intake')),
     target_value   REAL NOT NULL CHECK (target_value > 0),
     baseline_value REAL,
-    start_date     TEXT NOT NULL CHECK (date(start_date) IS start_date),
-    end_date       TEXT CHECK (end_date IS NULL OR (date(end_date) IS end_date AND end_date >= start_date)),
+    start_date     TEXT NOT NULL CHECK (date(start_date, '+0 days') IS start_date),
+    end_date       TEXT CHECK (end_date IS NULL OR (date(end_date, '+0 days') IS end_date AND end_date >= start_date)),
     is_active      INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     notes          TEXT NOT NULL DEFAULT '',
     created_at     TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
