@@ -202,6 +202,35 @@ class UiSmokeTests(_AppTestCase):
         view.canvas.set_table_mode(True)
         self.assertEqual(view.canvas._table.row_count(), 7)
 
+    def test_goal_history_can_be_filtered_by_state(self):
+        goals = self.service.list_goals()
+        self.assertGreaterEqual(len(goals), 2)
+        self.service.set_goal_active(goals[0].id, False)
+        self.app.show_view("goals")
+        view = self.app.views["goals"]
+        view.refresh()
+        self.assertEqual(view.history_table.row_count(), len(goals))
+        view.show_var.set("Paused")
+        self.assertEqual(view.history_table.row_count(), 1)
+        view.show_var.set("Active")
+        self.assertEqual(view.history_table.row_count(), len(goals) - 1)
+        view.show_var.set("All")
+        self.assertEqual(view.history_table.row_count(), len(goals))
+
+    def test_delete_buttons_are_not_red(self):
+        for page in ("log", "meals", "exercises", "goals", "calendar", "search"):
+            self.app.show_view(page)
+        self.app.update_idletasks()
+        styles = []
+        stack = [self.app]
+        while stack:
+            widget = stack.pop()
+            stack.extend(widget.winfo_children())
+            if widget.winfo_class() == "TButton":
+                styles.append(str(widget.cget("style")))
+        self.assertTrue(styles)
+        self.assertFalse([s for s in styles if "Danger" in s])
+
     def test_ctrl_n_starts_a_new_entry_from_any_section(self):
         self.assertTrue(self.app.bind_all("<Control-n>"))
         self.app.show_view("dashboard")

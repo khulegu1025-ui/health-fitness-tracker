@@ -12,6 +12,8 @@ from ..forms import bind_submit
 from ..theme import px, space
 from ..widgets import Column, DataTable, DateField, readonly_combobox
 
+SHOW_CHOICES = ("All", "Active", "Paused")
+
 _TYPE_HINTS = {
     GoalType.DAILY_BURN: "Calories to burn through exercise each day.",
     GoalType.WEEKLY_MINUTES: "Exercise minutes per week, Monday to Sunday. 150 is the WHO minimum.",
@@ -97,6 +99,12 @@ class GoalsView(BaseView):
 
         history = Card(page, title="All goals", subtitle="Past goals stay here until you delete them", icon="reports")
         history.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(space("lg"), 0))
+        assert history.actions is not None
+        self.show_var = tk.StringVar(value=SHOW_CHOICES[0])
+        ttk.Label(history.actions, text="Show", style="CardMuted.TLabel").pack(side="left",
+                                                                               padx=(0, space("sm") - 2))
+        readonly_combobox(history.actions, self.show_var, SHOW_CHOICES, width=8).pack(side="left")
+        self.show_var.trace_add("write", lambda *_: self._fill_history())
         self.history_table = DataTable(history.body, [
             Column("goal", "Goal", 190, stretch=True), Column("target", "Target", 120, "e", numeric=True),
             Column("start", "Started", 95), Column("deadline", "Deadline", 95), Column("state", "State", 75),
@@ -112,7 +120,7 @@ class GoalsView(BaseView):
         self.toggle_button = button(row, "Pause", lambda: self._on_history(self._toggle), small=True,
                                     tooltip="Pause or restart the selected goal; paused goals keep their history")
         self.toggle_button.pack(side="left", padx=(space("sm") - 2, 0))
-        button(row, "Delete", lambda: self._on_history(self._delete), small=True, kind="danger",
+        button(row, "Delete", lambda: self._on_history(self._delete), small=True, kind="secondary",
                tooltip="Delete the selected goal").pack(side="left", padx=(space("sm") - 2, 0))
         page.rowconfigure(1, weight=1)
         self._update_type()
@@ -122,15 +130,25 @@ class GoalsView(BaseView):
             self._fill_active()
             goals = self.service.list_goals()
             self._goals = {g.id: g for g in goals if g.id is not None}
-            self.history_table.set_rows(
-                (str(g.id), (g.goal_type.label, g.target_text, g.start_date.isoformat(),
-                             g.end_date.isoformat() if g.end_date else "", "Active" if g.is_active else "Paused",
-                             g.notes))
-                for g in goals
-            )
+            self._fill_history()
             if self._editing is not None and self._editing.id not in self._goals:
                 self._new()
             self._update_replace_note()
+
+    def _fill_history(self) -> None:
+        show = self.show_var.get()
+        goals = [g for g in self._goals.values()
+                 if show == "All" or (show == "Active") == g.is_active]
+        self.history_table.set_rows(
+            (str(g.id), (g.goal_type.label, g.target_text, g.start_date.isoformat(),
+                         g.end_date.isoformat() if g.end_date else "", "Active" if g.is_active else "Paused",
+                         g.notes))
+            for g in goals
+        )
+        if self._goals and not goals:
+            self.history_table.set_empty_text(f"No {show.lower()} goals. Choose All to see every goal.")
+        else:
+            self.history_table.set_empty_text("No goals yet. Use the form above to set your first one.")
 
     def _fill_active(self) -> None:
         body = self.active_card.body

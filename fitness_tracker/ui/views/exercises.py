@@ -148,7 +148,7 @@ class ExercisesView(BaseView):
         self.primary_button = self.save_button
         button(buttons, "Cancel", self.new_entry, tooltip="Discard the changes and empty the form (Esc)").pack(
             side="left", padx=(space("sm"), 0))
-        self.delete_button = button(buttons, "Delete", self._delete, kind="danger",
+        self.delete_button = button(buttons, "Delete", self._delete, kind="secondary",
                                     tooltip="Delete this exercise (only possible when it has never been logged)")
         self.delete_button.pack(side="right")
         self._new()

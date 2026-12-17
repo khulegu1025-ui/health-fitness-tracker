@@ -101,10 +101,10 @@ class CalendarView(BaseView):
         buttons.grid(row=6, column=0, sticky="ew", pady=(space("md"), 0))
         button(buttons, "Edit", self._edit_selected, small=True,
                tooltip="Change the selected exercise or meal (or double-click it)").pack(side="left")
-        button(buttons, "Delete", self._delete_selected, small=True, kind="danger",
+        button(buttons, "Delete", self._delete_selected, small=True, kind="secondary",
                tooltip="Delete the selected exercise or meal").pack(side="left", padx=(space("sm") - 2, 0))
         assert detail.actions is not None
-        self.delete_day_button = button(detail.actions, "Delete day", self._delete_day, small=True, kind="danger",
+        self.delete_day_button = button(detail.actions, "Delete day", self._delete_day, small=True, kind="secondary",
                                         tooltip="Delete everything recorded on this day")
         self.delete_day_button.pack()
 

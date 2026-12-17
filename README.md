@@ -8,6 +8,24 @@ internet connection, no cloud. Without SQL Server the app falls back to a local 
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
+## Quick start
+
+Open a terminal in the folder that contains `main.py` (Python 3.10 or newer):
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+```powershell
+python main.py
+```
+
+The app uses the SQL Server database set in `database.ini`. When SQL Server is not installed or cannot be
+reached, it uses the SQLite file `data/fitness_tracker.db` instead; `python main.py --sqlite` always uses that
+file. The course submission (Group07_Source.zip) already contains this file with eight weeks of invented
+sample data; in a fresh clone, choose **Explore with sample data** on the welcome screen. Everything you save
+is kept when you close and restart the app. Run the tests with `python -m unittest`.
+
 ## Features
 
 - **Ten sections in a fixed order:** Dashboard, Calendar, Log Activity, Exercises, Meals,
@@ -263,7 +281,7 @@ starter exercises come from the *Compendium of Physical Activities*. They are ty
 python -m unittest -v
 ```
 
-The suite has 192 tests covering validation, calculations, both databases (SQLite and SQL Server), services, analytics,
+The suite has 194 tests covering validation, calculations, both databases (SQLite and SQL Server), services, analytics,
 reports, charts, saved preferences, the design tokens (including colour contrast in both themes) and
 the user interface. The interface tests open the real window, check every section at 1024 × 700 and
 walk through the five usability tasks; they skip themselves when no display is available. GitHub Actions

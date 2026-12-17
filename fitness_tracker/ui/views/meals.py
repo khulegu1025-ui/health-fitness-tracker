@@ -73,7 +73,7 @@ class MealsView(BaseView):
         footer.pack(side="bottom", fill="x", pady=(space("md"), 0))
         self.summary_label = ttk.Label(footer, text="", style="CardMuted.TLabel")
         self.summary_label.pack(side="left")
-        button(footer, "Delete", self._delete, kind="danger", small=True, tooltip="Delete the selected meal").pack(
+        button(footer, "Delete", self._delete, kind="secondary", small=True, tooltip="Delete the selected meal").pack(
             side="right")
         button(footer, "Edit", lambda: self._with_selection(self._edit), small=True,
                tooltip="Change the selected meal (or double-click it)").pack(side="right", padx=(0, space("sm")))
