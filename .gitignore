@@ -41,6 +41,7 @@ desktop.ini
 *.docx
 *.pptx
 *.pdf
+*.zip
 ~$*
 docs/REPORT.md
 docs/PRESENTATION.md

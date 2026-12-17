@@ -146,7 +146,7 @@ class LogEntryView(BaseView):
             action(iid)
 
         button(row, "Edit", lambda: run(edit), small=True, tooltip=f"Change the selected {noun}").pack(side="left")
-        button(row, "Delete", lambda: run(delete), small=True, kind="danger",
+        button(row, "Delete", lambda: run(delete), small=True, kind="secondary",
                tooltip=f"Delete the selected {noun}").pack(side="left", padx=(space("sm") - 2, 0))
 
     def on_show(self, **kwargs: object) -> None:

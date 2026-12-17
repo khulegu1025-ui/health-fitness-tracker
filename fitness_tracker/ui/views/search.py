@@ -96,7 +96,7 @@ class SearchView(BaseView):
         footer.pack(side="bottom", fill="x", pady=(space("md"), 0))
         button(footer, "Show day in Calendar", self._open_day, small=True,
                tooltip="Open the day of the selected result in the Calendar").pack(side="left")
-        button(footer, "Delete", self._delete, kind="danger", small=True,
+        button(footer, "Delete", self._delete, kind="secondary", small=True,
                tooltip="Delete the selected record").pack(side="right")
         button(footer, "Edit", self._edit_selected, small=True,
                tooltip="Change the selected record (or double-click it)").pack(side="right", padx=(0, space("sm")))

@@ -16,8 +16,8 @@ python -m unittest -v
 
 ## 2. Automated test summary
 
-Last run: Windows 11, Python 3.13.7, **192 tests, 0 failures, 0 errors** (version 1.1.0; version 1.0.0 had 126).
-The suite was also run a second time against SQL Server 2025 Express (`FITNESS_TRACKER_TEST_SQLSERVER`): 192 tests, 0 failures.
+Last run: Windows 11, Python 3.13.7, **194 tests, 0 failures, 0 errors** (version 1.1.0; version 1.0.0 had 126).
+The suite was also run a second time against SQL Server 2025 Express (`FITNESS_TRACKER_TEST_SQLSERVER`): 194 tests, 0 failures.
 The GitHub workflow also covers Python 3.10 and 3.12 on Windows and Ubuntu; it starts with the first push to GitHub.
 
 | Module | Tests | What it covers |

@@ -145,7 +145,7 @@ fallback_to_sqlite = yes
 ## 7. Run the tests
 
 1. Open **Test → Test Explorer**.
-2. Click **Run All Tests**. The project is set up for `unittest`; all 192 tests should pass.
+2. Click **Run All Tests**. The project is set up for `unittest`; all 194 tests should pass.
 
 The tests use an in-memory SQLite database, plus a throw-away SQL Server database called
 **HealthFitnessTracker_Test** for the SQL Server tests. Your real data is never touched.
